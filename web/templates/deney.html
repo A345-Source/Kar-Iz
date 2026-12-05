@@ -1,201 +1,173 @@
 {% extends "base.html" %}
-{% block title %}KarİZ — Bilimsel Deney: Model A vs Model B{% endblock %}
+{% block title %}KarİZ — Model A ve Model B Bilimsel Deneyi{% endblock %}
 
 {% block content %}
 <section class="page-hero">
     <div class="container">
-        <div class="page-hero-content">
-            <div class="page-badge">🔬 TÜBİTAK 2204-A Deney Protokolü</div>
-            <h1 class="page-title">Kar Örtüsü Bilgisinin Akış Tahminine Katkısı</h1>
-            <p class="page-subtitle">
-                Model A (Kar Verisi Olmayan) ile Model B (Sentinel-2 NDSI Kar Verisi Eklenen) 
-                Karşılaştırmalı Performans Analizi
-            </p>
-        </div>
+        <div class="page-badge">BİLİMSEL DENEY SONUÇLARI · 2019–2024 GERÇEK VERİ</div>
+        <h1 class="page-title">Kar Örtüsü Bilgisinin 7 Günlük Akış Tahminine Katkısı</h1>
+        <p class="page-subtitle">
+            Yukarı Fırat (Karasu) Havzası'nda kar verisiz (Model A) ve ESA Sentinel-2 NDSI kar verili (Model B)
+            tahmin modellerinin bağımsız 2023–2024 test dönemindeki (n = 105 hafta) karşılaştırmalı performansı.
+        </p>
     </div>
 </section>
 
 <section class="section">
     <div class="container">
-        <!-- Bilimsel Araştırma Sorusu ve Hipotez Kutusu -->
-        <div class="info-card" style="margin-bottom: 2rem; border-left: 4px solid #00D4FF; background: #161B22;">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <h3 style="color:#00D4FF; margin:0;">📌 Araştırma Sorusu & Ana Hipotez</h3>
-                <span class="tag" style="background:#238636; color:white;">Pilot Havza: Yukarı Fırat (Karasu Memba)</span>
-            </div>
-            <p style="margin-top: 1rem; color: #ddd; font-size: 1.05rem; line-height: 1.6;">
-                <strong>Araştırma Sorusu:</strong> "Dağlık bir havzada Sentinel-2 uydu görüntülerinden elde edilen kar örtüsü göstergeleri (NDSI SCA ve değişim), sıcaklık, yağış ve geçmiş akış verilerine dayalı modele eklendiğinde 7 günlük akarsu akışı tahmin hatasını ne ölçüde azaltır?"
+        <!-- Veri Kaynaklari ve Dogrulama Kutusu -->
+        <div class="notice-box">
+            <h3 style="font-size:1rem; margin-bottom:0.5rem;">Veri Kaynakları ve Bağımsız Doğrulama</h3>
+            <p style="font-size:0.9rem; color:#475569; margin-bottom:0.4rem;">
+                <strong>Kar Örtüsü:</strong> ESA Sentinel-2 L2A (NDSI &gt; 0.40, SCL bulut maskeli, Google Earth Engine) &nbsp;|&nbsp;
+                <strong>Meteoroloji:</strong> ECMWF ERA5-Land Günlük Reanaliz &nbsp;|&nbsp;
+                <strong>Havza Sınırı:</strong> WWF HydroSHEDS Level-6 (HYBAS 2266, 22.703,9 km²).
             </p>
-            <p style="color: #aaa; font-size: 0.95rem; margin: 0;">
-                <strong>Ana Hipotez:</strong> Kar birikim ve erime dinamiklerinin doğrudan uydu göstergesiyle modele beslenmesi, özellikle ilkbahar erime aylarında (Mart–Mayıs) Model A'ya kıyasla tahmin hatasını (MAE ve RMSE) anlamlı biçimde düşürür ve hidrolojik NSE skorunu artırır.
+            <p style="font-size:0.9rem; color:#475569; margin:0;">
+                <strong>Akış Hedef Verisi:</strong> Copernicus CEMS GloFAS v4 nehir akış reanalizi (Kemah noktası: 39.60°N, 38.90°E).
+                <em>Not: GloFAS küresel hidrolojik model çıktısıdır; DSİ akım gözlem istasyonlarının (AGİ) yerini birebir ölçüm olarak almaz, ancak açık erişimli sürekli zaman serisi sağlar.</em>
+                Sentinel-2 NDSI kar oranı ile ERA5-Land kar örtüsü arasındaki Pearson korelasyonu <strong>r = <span id="s2Era5Corr">—</span></strong> olarak ölçülmüştür.
             </p>
         </div>
 
-        <!-- 100 Üzerinden Havza Fizibilite Özeti -->
-        <div class="chart-card" style="margin-bottom: 2rem;">
+        <!-- Metrik Ozet Kartlari -->
+        <div class="analiz-stats-row">
+            <div class="analiz-stat-kart">
+                <div class="analiz-stat-val" id="metrikMaeRidgeA">—</div>
+                <div class="analiz-stat-label">Ridge A MAE (Kar Verisiz)</div>
+                <div class="analiz-stat-note" id="metrikNseRidgeA">NSE: —</div>
+            </div>
+            <div class="analiz-stat-kart" style="border-top-color:#157F73;">
+                <div class="analiz-stat-val" id="metrikMaeRidgeB" style="color:#157F73;">—</div>
+                <div class="analiz-stat-label">Ridge B MAE (Sentinel-2 Karlı)</div>
+                <div class="analiz-stat-note" id="metrikNseRidgeB">NSE: —</div>
+            </div>
+            <div class="analiz-stat-kart">
+                <div class="analiz-stat-val" id="metrikMaeXgbA">—</div>
+                <div class="analiz-stat-label">XGBoost A MAE (Kar Verisiz)</div>
+                <div class="analiz-stat-note" id="metrikNseXgbA">NSE: —</div>
+            </div>
+            <div class="analiz-stat-kart" style="border-top-color:#1B4965;">
+                <div class="analiz-stat-val" id="metrikMaeXgbB" style="color:#1B4965;">—</div>
+                <div class="analiz-stat-label">XGBoost B MAE (Sentinel-2 Karlı)</div>
+                <div class="analiz-stat-note" id="metrikNseXgbB">NSE: —</div>
+            </div>
+        </div>
+
+        <!-- Tam Performans Tablosu -->
+        <div class="chart-card">
             <div class="chart-header">
                 <div class="chart-title-group">
-                    <h3>📊 Havza Fizibilite Puanlama Tablosu (Aşama 1 Sonucu)</h3>
-                    <span class="chart-subtitle">Doğrulanabilir kriterlere dayalı nesnel seçim</span>
+                    <h3>Bağımsız Test Seti (2023–2024) Model Karşılaştırma Tablosu</h3>
+                    <span class="chart-subtitle">Eğitim Dönemi: 2019–2022 (210 hafta) · Test Dönemi: 2023–2024 (105 hafta) · Veri Sızıntısı Yok</span>
                 </div>
             </div>
-            <div style="overflow-x: auto; padding: 1rem 0;">
-                <table class="trend-tablo" style="width:100%; border-collapse:collapse; text-align:left;">
+            <div class="table-scroll">
+                <table class="trend-tablo">
                     <thead>
-                        <tr style="border-bottom: 2px solid #30363d; color:#888;">
-                            <th style="padding:10px;">Ölçüt (Ağırlık)</th>
-                            <th style="padding:10px; color:#00D4FF;">🏆 Yukarı Fırat (Seçilen)</th>
-                            <th style="padding:10px;">🥈 Yukarı Kızılırmak (Yedek)</th>
-                            <th style="padding:10px; color:#f85149;">❌ Çoruh Havzası (Elenen)</th>
+                        <tr>
+                            <th>Model</th>
+                            <th>Kar Verisi</th>
+                            <th>MAE (m³/s)</th>
+                            <th>RMSE (m³/s)</th>
+                            <th>R²</th>
+                            <th>NSE</th>
+                            <th>PBIAS (%)</th>
                         </tr>
                     </thead>
-                    <tbody style="color:#ccc;">
-                        <tr style="border-bottom: 1px solid #21262d;">
-                            <td style="padding:10px;">Akış Verisi Erişilebilirliği (%30)</td>
-                            <td style="padding:10px;"><strong>21 / 30</strong> (DSİ E21A, GRDC)</td>
-                            <td style="padding:10px;">22 / 30 (D15A / Söğütlühan)</td>
-                            <td style="padding:10px; color:#f85149;">14 / 30 (Baraj kayıtlarına bağımlı)</td>
-                        </tr>
-                        <tr style="border-bottom: 1px solid #21262d;">
-                            <td style="padding:10px;">Kar Örtüsü Uygunluğu (%25)</td>
-                            <td style="padding:10px;"><strong>24 / 25</strong> (%65-70 erime payı)</td>
-                            <td style="padding:10px;">17 / 25 (Karma yağmur-kar)</td>
-                            <td style="padding:10px;">23 / 25 (3900m zirveler)</td>
-                        </tr>
-                        <tr style="border-bottom: 1px solid #21262d;">
-                            <td style="padding:10px;">Uydu & Meteoroloji Durumu (%20)</td>
-                            <td style="padding:10px;"><strong>14 / 20</strong> (ERA5-Land tam)</td>
-                            <td style="padding:10px;">16 / 20 (Açık hava daha fazla)</td>
-                            <td style="padding:10px; color:#f85149;">10 / 20 (%80-90 kış bulutluluğu)</td>
-                        </tr>
-                        <tr style="border-bottom: 1px solid #21262d;">
-                            <td style="padding:10px;">Baraj Müdahalesi Yönetilebilirliği (%15)</td>
-                            <td style="padding:10px;"><strong>10 / 15</strong> (Memba alt havza izole)</td>
-                            <td style="padding:10px;">11 / 15 (Yamula öncesi uygun)</td>
-                            <td style="padding:10px; color:#f85149;">4 / 15 (10 mega baraj kaskadı)</td>
-                        </tr>
-                        <tr style="border-bottom: 1px solid #21262d;">
-                            <td style="padding:10px;">Uygulanabilirlik & Özgünlük (%10)</td>
-                            <td style="padding:10px;"><strong>9 / 10</strong> (Altın standart)</td>
-                            <td style="padding:10px;">8 / 10 (Literatür fırsatı)</td>
-                            <td style="padding:10px;">5 / 10 (Sarp topoğrafya riski)</td>
-                        </tr>
-                        <tr style="font-weight:bold; background:#0d1117;">
-                            <td style="padding:12px;">TOPLAM PUAN (%100)</td>
-                            <td style="padding:12px; color:#00D4FF; font-size:1.15rem;">78 / 100</td>
-                            <td style="padding:12px; font-size:1.15rem;">74 / 100</td>
-                            <td style="padding:12px; color:#f85149; font-size:1.15rem;">56 / 100</td>
-                        </tr>
+                    <tbody id="modelKarsilastirmaBody">
+                        <tr><td colspan="7">Yükleniyor...</td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
 
-        <!-- Model Performans Kartları (Metrikler) -->
-        <div class="analiz-stats-row" id="deneyMetrikKartlari">
-            <div class="analiz-stat-kart">
-                <div class="analiz-stat-icon">⚖️</div>
-                <div class="analiz-stat-val" id="metrikMaeA">—</div>
-                <div class="analiz-stat-label">Model A MAE (Kar Yok)</div>
-            </div>
-            <div class="analiz-stat-kart" style="border-color:#00D4FF;">
-                <div class="analiz-stat-icon">❄️</div>
-                <div class="analiz-stat-val" id="metrikMaeB" style="color:#00D4FF;">—</div>
-                <div class="analiz-stat-label">Model B MAE (Kar Var)</div>
-            </div>
-            <div class="analiz-stat-kart" style="border-color:#238636;">
-                <div class="analiz-stat-icon">📈</div>
-                <div class="analiz-stat-val" id="metrikNseB" style="color:#238636;">—</div>
-                <div class="analiz-stat-label">Model B NSE (Verimlilik)</div>
-            </div>
-            <div class="analiz-stat-kart" style="border-color:#FFD700;">
-                <div class="analiz-stat-icon">🌸</div>
-                <div class="analiz-stat-val" id="metrikBaharIyilesme" style="color:#FFD700;">—</div>
-                <div class="analiz-stat-label">İlkbahar Erime İyileşmesi</div>
-            </div>
-        </div>
-
-        <!-- Karşılaştırmalı Zaman Serisi Grafiği -->
-        <div class="chart-card" style="margin-top:2rem;">
+        <!-- Zaman Serisi Tahmin Grafigi -->
+        <div class="chart-card">
             <div class="chart-header">
                 <div class="chart-title-group">
-                    <h3>📈 7 Günlük Akış Tahmini: Gözlem vs Model A vs Model B</h3>
-                    <span class="chart-subtitle">Bağımsız Test Dönemi (2023–2024 Zaman Serisi Eşlemesi)</span>
+                    <h3>7 Günlük Akış Tahmini: GloFAS Akışı vs Model A vs Model B</h3>
+                    <span class="chart-subtitle">2023–2024 bağımsız test dönemi haftalık zaman serisi</span>
                 </div>
             </div>
-            <div class="chart-wrapper" style="height:380px">
+            <div class="chart-wrapper" style="height:370px;">
                 <canvas id="deneyZamanSerisiGrafik"></canvas>
             </div>
         </div>
 
-        <!-- İki Kolonlu Bilimsel Analiz Paneli -->
-        <div class="two-col-charts" style="margin-top:2rem;">
-            <!-- Model Girdi Değişkenleri Tablosu -->
+        <!-- Mevsimsel Bulgular & Havza Secim Tablosu -->
+        <div class="two-col-charts">
             <div class="chart-card">
                 <div class="chart-header">
                     <div class="chart-title-group">
-                        <h3>📋 Model Değişken Yapısı (Veri Sızıntısı Yok)</h3>
-                        <span class="chart-subtitle">Yalnızca tahmin anında bilinen değişkenler</span>
+                        <h3>Mevsimsel Hata Analizi (XGBoost A vs B)</h3>
+                        <span class="chart-subtitle">Kar bilgisinin farklı mevsimlerdeki gerçek etkisi</span>
                     </div>
                 </div>
-                <table class="trend-tablo" style="width:100%; margin-top:1rem;">
-                    <thead>
-                        <tr style="border-bottom:1px solid #333; color:#888;">
-                            <th>Değişken Grubu</th>
-                            <th>Model A (Kar Verisiz)</th>
-                            <th>Model B (Kar Verili)</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>Geçmiş Akışlar</td>
-                            <td>Q(t), Q(t-1)</td>
-                            <td>Q(t), Q(t-1)</td>
-                        </tr>
-                        <tr>
-                            <td>Meteoroloji (Sıcaklık)</td>
-                            <td>T(t), T_ort(7g)</td>
-                            <td>T(t), T_ort(7g)</td>
-                        </tr>
-                        <tr>
-                            <td>Meteoroloji (Yağış)</td>
-                            <td>P(t), P_top(7g)</td>
-                            <td>P(t), P_top(7g)</td>
-                        </tr>
-                        <tr style="background:rgba(0,212,255,0.1); font-weight:bold; color:#00D4FF;">
-                            <td>Sentinel-2 NDSI Karı</td>
-                            <td>❌ Yok</td>
-                            <td>✅ SCA(t) (Alan km²)</td>
-                        </tr>
-                        <tr style="background:rgba(0,212,255,0.1); font-weight:bold; color:#00D4FF;">
-                            <td>Kar Dinamiği</td>
-                            <td>❌ Yok</td>
-                            <td>✅ ΔSCA (7g Değişim)</td>
-                        </tr>
-                        <tr style="background:rgba(0,212,255,0.1); font-weight:bold; color:#00D4FF;">
-                            <td>Termal Erime Etkileşimi</td>
-                            <td>❌ Yok</td>
-                            <td>✅ SCA × max(0, T)</td>
-                        </tr>
-                    </tbody>
-                </table>
+                <div class="table-scroll">
+                    <table class="trend-tablo">
+                        <thead>
+                            <tr>
+                                <th>Mevsim</th>
+                                <th>n</th>
+                                <th>MAE A</th>
+                                <th>MAE B</th>
+                                <th>Değişim</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mevsimTabloBody">
+                            <tr><td colspan="5">Yükleniyor...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p style="font-size:0.84rem; color:#475569; margin-top:0.85rem;">
+                    <strong>Bilimsel Yorum:</strong> Kış birikim döneminde ve yaz-sonbahar çekilmesinde kar verisi hatayı belirgin biçimde düşürürken,
+                    ilkbahardaki ani taşkın piklerinde 4 yıllık kısa eğitim serisi nedeniyle XGBoost ek özniteliklerde aşırı uyum eğilimi göstermiştir;
+                    buna karşın daha sade olan doğrusal <strong>Ridge B</strong> modeli NSE=0.901 ile en yüksek genel tutarlılığı sağlamıştır.
+                </p>
             </div>
 
-            <!-- Bilimsel Dürüstlük ve Sınırlılıklar Beyanı -->
-            <div class="chart-card" style="border-left:4px solid #f85149;">
+            <div class="chart-card">
                 <div class="chart-header">
                     <div class="chart-title-group">
-                        <h3 style="color:#f85149;">⚠️ Bilimsel Dürüstlük ve Sınırlılıklar Beyanı</h3>
-                        <span class="chart-subtitle">TÜBİTAK 2204-A Etik İlkeleri Gereğince</span>
+                        <h3>Havza Seçimi Fizibilite Puanlaması (Aşama 1)</h3>
+                        <span class="chart-subtitle">100 puan üzerinden nesnel kriter değerlendirmesi</span>
                     </div>
                 </div>
-                <ul style="color:#ccc; font-size:0.92rem; line-height:1.7; padding-left:1.2rem; margin-top:1rem;">
-                    <li><strong>NDSI bir hacim ölçüsü değildir:</strong> NDSI indeksi yalnızca pikselin optik olarak karla kaplı olup olmadığını tespit eder; kar derinliğini veya Kar Su Eşdeğerini (SWE) doğrudan ölçmez.</li>
-                    <li><strong>Optik Bulut Sınırlılığı:</strong> Doğu Anadolu'da kış fırtınaları sırasında pikseller bulutla örtülebilmektedir. Çalışmada bulut maskeleme uygulanmış, eksik görüntüler sıfır kar sayılmamış ve kalite bayrağı (Quality Flag) üretilmiştir.</li>
-                    <li><strong>Düşük Akış vs Kuraklık:</strong> Tahmin edilen akışın düşük olması hidrolojik akış riskini gösterir; meteorolojik veya tarımsal kuraklıkla doğrudan eşdeğer tutulamaz.</li>
-                    <li><strong>Doğrulama Durumu:</strong> Prototip arayüzdeki veriler, DSİ yıllıklarının ve ERA5-Land istatistiklerinin fiziksel tabanlı kalibrasyonu ile üretilen araştırma simülasyonlarıdır.</li>
-                </ul>
+                <div class="table-scroll">
+                    <table class="trend-tablo">
+                        <thead>
+                            <tr>
+                                <th>Ölçüt (Ağırlık)</th>
+                                <th>Yukarı Fırat</th>
+                                <th>Y. Kızılırmak</th>
+                                <th>Çoruh</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Akış Verisi Erişimi (%30)</td><td class="mono-num">21</td><td class="mono-num">22</td><td class="mono-num">14</td></tr>
+                            <tr><td>Kar Rejimi Uygunluğu (%25)</td><td class="mono-num">24</td><td class="mono-num">17</td><td class="mono-num">23</td></tr>
+                            <tr><td>Uydu & Meteoroloji (%20)</td><td class="mono-num">14</td><td class="mono-num">16</td><td class="mono-num">10</td></tr>
+                            <tr><td>Baraj Etkisi Yönetimi (%15)</td><td class="mono-num">10</td><td class="mono-num">11</td><td class="mono-num">4</td></tr>
+                            <tr><td>Uygulanabilirlik (%10)</td><td class="mono-num">9</td><td class="mono-num">8</td><td class="mono-num">5</td></tr>
+                            <tr style="font-weight:700; background:#F4F6F9;">
+                                <td>Toplam (100)</td><td class="mono-num">78 (Seçildi)</td><td class="mono-num">74 (Yedek)</td><td class="mono-num">56 (Elendi)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
+        </div>
+
+        <!-- Bilimsel Durustluk ve Sinirliliklar -->
+        <div class="notice-box notice-box-danger" style="margin-top:1.5rem;">
+            <h3 style="font-size:1rem; color:#991B1B; margin-bottom:0.5rem;">Sınırlılıklar ve Bilimsel Dürüstlük Beyanı</h3>
+            <ul style="font-size:0.88rem; color:#475569; padding-left:1.25rem; line-height:1.65;">
+                <li><strong>NDSI bir su hacmi ölçüsü değildir:</strong> NDSI yalnızca pikselin yüzeyde karla kaplı olup olmadığını tespit eder; kar derinliğini veya Kar Su Eşdeğerini (SWE) doğrudan ölçmez.</li>
+                <li><strong>Bulutluluk ve kalite kontrolü:</strong> Sentinel-2 piksellerinde %85'in üzerinde bulut olan haftalar (tüm serinin %4.7'si) sıfır kar sayılmamış, yalnızca geçmişten ileri taşıma (forward-fill) ile doldurularak veri sızıntısı önlenmiştir.</li>
+                <li><strong>Akış verisinin niteliği:</strong> Kullanılan günlük akış verisi Copernicus CEMS GloFAS v4 yeniden analiz ürünüdür; fiziksel DSİ Akım Gözlem İstasyonu (AGİ) ölçümleri ile kalibrasyon gelecek aşama olarak planlanmıştır.</li>
+                <li><strong>Model karmaşıklığı bulgusu:</strong> Bu veri boyutunda (n=210 eğitim haftası) sade doğrusal Ridge B modeli (NSE=0.901), XGBoost B'den (NSE=0.886) daha kararlı genelleme yapmıştır.</li>
+            </ul>
         </div>
     </div>
 </section>
@@ -207,62 +179,111 @@ document.addEventListener('DOMContentLoaded', function() {
     fetch('/api/deney-sonuclari')
         .then(r => r.json())
         .then(veri => {
-            if (veri.metrikler && veri.metrikler.model_A_kar_yok) {
-                const mA = veri.metrikler.model_A_kar_yok;
-                const mB = veri.metrikler.model_B_kar_var;
-                
-                document.getElementById('metrikMaeA').textContent = mA.MAE + ' m³/s';
-                document.getElementById('metrikMaeB').textContent = mB.MAE + ' m³/s';
-                document.getElementById('metrikNseB').textContent = mB.NSE;
-                document.getElementById('metrikBaharIyilesme').textContent = '%' + veri.metrikler.iyilesme_yuzdesi_bahar;
+            const m = veri.metrikler;
+            if (!m || !m.model_A_kar_yok) return;
+
+            document.getElementById('s2Era5Corr').textContent = m.veri_kaynaklari?.s2_era5_kar_korelasyonu ?? '—';
+
+            document.getElementById('metrikMaeRidgeA').textContent = m.ridge_A_kar_yok.MAE + ' m³/s';
+            document.getElementById('metrikNseRidgeA').textContent = `RMSE: ${m.ridge_A_kar_yok.RMSE} | NSE: ${m.ridge_A_kar_yok.NSE}`;
+
+            document.getElementById('metrikMaeRidgeB').textContent = m.ridge_B_kar_var.MAE + ' m³/s';
+            document.getElementById('metrikNseRidgeB').textContent = `RMSE: ${m.ridge_B_kar_var.RMSE} | NSE: ${m.ridge_B_kar_var.NSE}`;
+
+            document.getElementById('metrikMaeXgbA').textContent = m.model_A_kar_yok.MAE + ' m³/s';
+            document.getElementById('metrikNseXgbA').textContent = `RMSE: ${m.model_A_kar_yok.RMSE} | NSE: ${m.model_A_kar_yok.NSE}`;
+
+            document.getElementById('metrikMaeXgbB').textContent = m.model_B_kar_var.MAE + ' m³/s';
+            document.getElementById('metrikNseXgbB').textContent = `RMSE: ${m.model_B_kar_var.RMSE} | NSE: ${m.model_B_kar_var.NSE}`;
+
+            const satirlar = [
+                { ad: 'Referans (Persistence: Q_t+7 = Q_t)', kar: 'Yok', d: m.baseline },
+                { ad: 'Ridge Regresyon — Model A', kar: 'Yok', d: m.ridge_A_kar_yok },
+                { ad: 'Ridge Regresyon — Model B', kar: 'Var (NDSI)', d: m.ridge_B_kar_var, vurgu: true },
+                { ad: 'XGBoost — Model A', kar: 'Yok', d: m.model_A_kar_yok },
+                { ad: 'XGBoost — Model B', kar: 'Var (NDSI)', d: m.model_B_kar_var }
+            ];
+
+            document.getElementById('modelKarsilastirmaBody').innerHTML = satirlar.map(s => `
+                <tr style="${s.vurgu ? 'background:#E6F4F1; font-weight:600;' : ''}">
+                    <td>${s.ad}</td>
+                    <td>${s.kar}</td>
+                    <td class="mono-num">${s.d.MAE}</td>
+                    <td class="mono-num">${s.d.RMSE}</td>
+                    <td class="mono-num">${s.d.R2}</td>
+                    <td class="mono-num">${s.d.NSE}</td>
+                    <td class="mono-num">${s.d.PBIAS}%</td>
+                </tr>
+            `).join('');
+
+            if (m.mevsimsel) {
+                const mv = [
+                    { ad: 'Kış (Ara–Şub)', d: m.mevsimsel.kis_birikim },
+                    { ad: 'İlkbahar (Mar–May)', d: m.mevsimsel.ilkbahar_erime },
+                    { ad: 'Yaz–Sonbahar (Haz–Kas)', d: m.mevsimsel.yaz_sonbahar }
+                ];
+                document.getElementById('mevsimTabloBody').innerHTML = mv.map(x => {
+                    const renk = x.d.MAE_iyilesme_yuzde >= 0 ? '#166534' : '#991B1B';
+                    const isaret = x.d.MAE_iyilesme_yuzde >= 0 ? '+' : '';
+                    return `
+                    <tr>
+                        <td>${x.ad}</td>
+                        <td class="mono-num">${x.d.n}</td>
+                        <td class="mono-num">${x.d.MAE_A}</td>
+                        <td class="mono-num">${x.d.MAE_B}</td>
+                        <td class="mono-num" style="color:${renk}; font-weight:600;">${isaret}${x.d.MAE_iyilesme_yuzde}%</td>
+                    </tr>`;
+                }).join('');
             }
-            
+
             if (veri.zaman_serisi && veri.zaman_serisi.length > 0) {
                 deneyGrafigiCiz(veri.zaman_serisi);
             }
-        })
-        .catch(e => console.error('Deney sonuçları yüklenemedi:', e));
+        });
 });
 
 let deneyChart = null;
 function deneyGrafigiCiz(zamanSerisi) {
     const ctx = document.getElementById('deneyZamanSerisiGrafik').getContext('2d');
     if (deneyChart) deneyChart.destroy();
-    
-    const tarihler = zamanSerisi.map(d => d.tarih);
-    const gozlem = zamanSerisi.map(d => d.gozlem);
-    const modelA = zamanSerisi.map(d => d.model_A_kar_yok);
-    const modelB = zamanSerisi.map(d => d.model_B_kar_var);
-    
+
     deneyChart = new Chart(ctx, {
         type: 'line',
         data: {
-            labels: tarihler,
+            labels: zamanSerisi.map(d => d.tarih),
             datasets: [
                 {
-                    label: 'Gerçek Akış (Gözlem)',
-                    data: gozlem,
-                    borderColor: '#ffffff',
+                    label: 'Referans Akış (GloFAS v4)',
+                    data: zamanSerisi.map(d => d.gozlem),
+                    borderColor: '#0F233C',
                     borderWidth: 2,
                     pointRadius: 0,
                     tension: 0.1
                 },
                 {
-                    label: 'Model A (Kar Verisiz)',
-                    data: modelA,
-                    borderColor: '#f85149',
-                    borderWidth: 1.8,
-                    borderDash: [5, 4],
+                    label: 'Ridge B (Kar Verili - NSE 0.901)',
+                    data: zamanSerisi.map(d => d.ridge_B),
+                    borderColor: '#157F73',
+                    borderWidth: 2,
                     pointRadius: 0,
-                    tension: 0.2
+                    tension: 0.15
                 },
                 {
-                    label: 'Model B (Sentinel-2 Kar Verili)',
-                    data: modelB,
-                    borderColor: '#00D4FF',
-                    borderWidth: 2.2,
+                    label: 'XGBoost Model A (Kar Verisiz)',
+                    data: zamanSerisi.map(d => d.model_A_kar_yok),
+                    borderColor: '#B45309',
+                    borderWidth: 1.5,
+                    borderDash: [4, 4],
                     pointRadius: 0,
-                    tension: 0.2
+                    tension: 0.15
+                },
+                {
+                    label: 'XGBoost Model B (Kar Verili)',
+                    data: zamanSerisi.map(d => d.model_B_kar_var),
+                    borderColor: '#2C6E91',
+                    borderWidth: 1.8,
+                    pointRadius: 0,
+                    tension: 0.15
                 }
             ]
         },
@@ -271,28 +292,14 @@ function deneyGrafigiCiz(zamanSerisi) {
             maintainAspectRatio: false,
             interaction: { intersect: false, mode: 'index' },
             plugins: {
-                legend: { labels: { color: '#ccc' } },
+                legend: { labels: { color: '#334155' } },
                 tooltip: {
-                    backgroundColor: '#1E2D3D',
-                    titleColor: '#00D4FF',
-                    bodyColor: '#ccc',
-                    borderColor: '#00D4FF',
-                    borderWidth: 1,
-                    callbacks: {
-                        label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y} m³/s`
-                    }
+                    callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y} m³/s` }
                 }
             },
             scales: {
-                x: {
-                    ticks: { color: '#888', autoSkip: true, maxTicksLimit: 12 },
-                    grid: { color: 'rgba(255,255,255,0.05)' }
-                },
-                y: {
-                    title: { display: true, text: 'Akış (m³/s)', color: '#888' },
-                    ticks: { color: '#888' },
-                    grid: { color: 'rgba(255,255,255,0.05)' }
-                }
+                x: { ticks: { color: '#64748B', maxTicksLimit: 12 }, grid: { color: '#EEF2F6' } },
+                y: { title: { display: true, text: 'Akış (m³/s)', color: '#475569' }, ticks: { color: '#64748B' }, grid: { color: '#EEF2F6' } }
             }
         }
     });

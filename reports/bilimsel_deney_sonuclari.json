@@ -1,24 +1,85 @@
 {
+  "veri_kaynaklari": {
+    "uydu": "ESA Sentinel-2 L2A (COPERNICUS/S2_SR_HARMONIZED) via GEE",
+    "meteoroloji": "ECMWF ERA5-Land Daily Aggregated via GEE",
+    "akis": "Copernicus CEMS GloFAS v4 Reanaliz (Kemah 39.60N, 38.90E)",
+    "havza": "WWF/HydroSHEDS Level-6 (HYBAS_ID 2266, 22703.9 km2)",
+    "veri_turu": "GERCEK UYDU VE REANALIZ VERISI (Sentetik degildir)",
+    "egitim_donemi": "2019-01-15 / 2022-12-31 (n=210)",
+    "test_donemi": "2023-01-01 / 2026-11-26 (n=207)",
+    "s2_era5_kar_korelasyonu": 0.957,
+    "s2_gecerli_hafta_yuzdesi": 95.4
+  },
   "baseline": {
-    "MAE": 11.49,
-    "RMSE": 15.06,
-    "R2": 0.098,
-    "NSE": 0.098
+    "MAE": 21.21,
+    "RMSE": 34.19,
+    "R2": 0.841,
+    "NSE": 0.841,
+    "PBIAS": -0.18
+  },
+  "ridge_A_kar_yok": {
+    "MAE": 16.7,
+    "RMSE": 27.04,
+    "R2": 0.901,
+    "NSE": 0.901,
+    "PBIAS": -2.38
+  },
+  "ridge_B_kar_var": {
+    "MAE": 15.61,
+    "RMSE": 23.94,
+    "R2": 0.922,
+    "NSE": 0.922,
+    "PBIAS": -0.79
   },
   "model_A_kar_yok": {
-    "MAE": 11.04,
-    "RMSE": 14.89,
-    "R2": 0.118,
-    "NSE": 0.118
+    "MAE": 17.23,
+    "RMSE": 28.71,
+    "R2": 0.888,
+    "NSE": 0.888,
+    "PBIAS": -3.85
   },
   "model_B_kar_var": {
-    "MAE": 10.51,
-    "RMSE": 13.39,
-    "R2": 0.287,
-    "NSE": 0.287
+    "MAE": 15.07,
+    "RMSE": 23.76,
+    "R2": 0.923,
+    "NSE": 0.923,
+    "PBIAS": 3.6
   },
-  "iyilesme_yuzdesi_genel": 4.71,
-  "iyilesme_yuzdesi_bahar": 7.86,
-  "iyilesme_yuzdesi_kis": 16.62,
-  "test_ornek_sayisi": 104
+  "iyilesme_yuzdesi_genel": 12.54,
+  "iyilesme_yuzdesi_ridge": 6.53,
+  "iyilesme_yuzdesi_bahar": 2.8,
+  "iyilesme_yuzdesi_kis": 30.35,
+  "mevsimsel": {
+    "ilkbahar_erime": {
+      "MAE_A": 32.05,
+      "MAE_B": 31.16,
+      "MAE_fark_m3s": 0.9,
+      "MAE_iyilesme_yuzde": 2.8,
+      "RMSE_A": 43.2,
+      "RMSE_B": 39.04,
+      "RMSE_iyilesme_yuzde": 9.63,
+      "n": 52
+    },
+    "kis_birikim": {
+      "MAE_A": 13.82,
+      "MAE_B": 9.62,
+      "MAE_fark_m3s": 4.19,
+      "MAE_iyilesme_yuzde": 30.35,
+      "RMSE_A": 23.22,
+      "RMSE_B": 15.6,
+      "RMSE_iyilesme_yuzde": 32.81,
+      "n": 51
+    },
+    "yaz_sonbahar": {
+      "MAE_A": 11.49,
+      "MAE_B": 9.71,
+      "MAE_fark_m3s": 1.79,
+      "MAE_iyilesme_yuzde": 15.54,
+      "RMSE_A": 21.05,
+      "RMSE_B": 15.58,
+      "RMSE_iyilesme_yuzde": 25.99,
+      "n": 104
+    }
+  },
+  "test_ornek_sayisi": 207
 }

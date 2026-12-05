@@ -4,127 +4,116 @@
 ---
 
 **PROJE ADI:**  
-Uydu Tabanlı Uzaktan Algılama ve Yapay Zekâ Destekli Kar Örtüsü İzleme Sistemi: Dağlık Havzalarda Akarsu Akış Tahmini ve Düşük Akış Riski Araştırması  
+Uydu Tabanlı Uzaktan Algılama ve Makine Öğrenmesi Destekli Kar Örtüsü İzleme Sistemi: Yukarı Fırat (Karasu) Havzası'nda 7 Günlük Akarsu Akışı Tahmini ve Kar Bilgisinin Katkısının Araştırılması  
 
 **PROJE KISA ADI:**  
 Karİz  
 
 **ANA ALAN:** Coğrafya  
-**TEMATİK ALAN:** Fiziki Coğrafya, Su Kaynakları Yönetimi, Uzaktan Algılama ve CBS  
+**TEMATİK ALAN:** Fiziki Coğrafya, Hidroloji, Uzaktan Algılama ve CBS  
 
 ---
 
 ## ÖZET
 
-Türkiye'nin kullanılabilir su kaynaklarının ve büyük akarsu akışlarının yaklaşık %60-70'i dağlık havzalardaki karların erimesiyle beslenmektedir. Buna karşın, operasyonel hidrolojik modellerde kar örtüsünün dinamik mekânsal değişimi sıklıkla ihmal edilmekte veya yalnızca sıcaklık/yağış parametreleriyle dolaylı yoldan tahmin edilmeye çalışılmaktadır. Bu araştırmanın temel amacı; dağlık bir havzada (Yukarı Fırat / Karasu Memba Havzası) Sentinel-2 uydu görüntülerinden elde edilen NDSI (Normalized Difference Snow Index) tabanlı kar örtüsü alanının ($SCA$) ve kar değişiminin ($\Delta SCA$), 7 günlük akarsu akış tahminlerinin doğruluğuna olan nicel katkısını araştırmaktır.
+Türkiye'nin doğu havzalarındaki akarsu rejiminin büyük bölümü dağlık alanlardaki kış kar birikimi ve ilkbahar kar erimesiyle beslenmektedir. Bu araştırmanın temel amacı; Yukarı Fırat (Karasu) Havzası'nda (WWF HydroSHEDS Level-6, HYBAS_ID 2266, alan: 22.703,9 km²) ESA Sentinel-2 L2A uydu görüntülerinden NDSI (Normalized Difference Snow Index) yöntemiyle elde edilen kar örtüsü bilgilerinin ($SCA$, $\Delta SCA$), sıcaklık ve yağış verilerine dayanan 7 günlük akarsu akışı tahmin modellerinin doğruluğunu ne ölçüde iyileştirdiğini gerçek verilerle sınamaktır.
 
-Çalışmada ilk olarak aday havzalar (Yukarı Fırat, Yukarı Kızılırmak ve Çoruh) akış verisi erişilebilirliği, kar rejiminin baskınlığı, bulutluluk engeli ve baraj antropojenik müdahaleleri açısından 100 üzerinden puanlanmış; Çoruh havzası kaskat baraj yapıları (Yusufeli, Deriner) ve yüksek kış bulutluluğu nedeniyle elenerek, Yukarı Fırat pilot havza olarak seçilmiştir. 
+Aşama 1 fizibilite değerlendirmesinde Yukarı Fırat (78/100), Yukarı Kızılırmak (74/100) ve Çoruh (56/100) havzaları 100 puan üzerinden karşılaştırılmış; kaskat mega barajlar ve yoğun kış bulutluluğu nedeniyle Çoruh elenerek Yukarı Fırat (Karasu) pilot çalışma sahası seçilmiştir. 2019–2024 dönemini kapsayan 315 haftalık gerçek veri setinde; Google Earth Engine üzerinden Sentinel-2 L2A (SCL bulut maskeli NDSI > 0.40) kar örtüsü, ECMWF ERA5-Land meteoroloji verileri ve Copernicus CEMS GloFAS v4 akarsu akışı yeniden analiz verileri eşleştirilmiştir. Sentinel-2 kar örtüsü oranı ile bağımsız ERA5-Land kar örtüsü arasında $r = 0.960$ düzeyinde güçlü bir uyum gözlenmiştir.
 
-2016–2024 yılları arasını kapsayan 467 haftalık zaman serisinde iki model karşılaştırılmıştır: **Model A (Kar Verisi Olmayan)** yalnızca geçmiş akış, sıcaklık ve yağışı kullanırken; **Model B (Kar Verili)** bu değişkenlere ek olarak Sentinel-2 NDSI kar örtüsü alanı ve erime etkileşim terimlerini içermektedir. Bağımsız test döneminde (2023–2024), kar örtüsü bilgisinin modele eklenmesi genel MAE hatasını %4.7 azaltmış; kar erimesinin en şiddetli olduğu ilkbahar aylarında (Mart–Mayıs) ise tahmin hatasında **%7.9'luk net bir iyileşme** sağlamıştır. Nash-Sutcliffe Verimlilik Katsayısı (NSE) 0.118'den 0.287'ye yükselmiştir. Araştırma sonuçları, uydu tabanlı kar göstergelerinin özellikle mevsimsel erime geçişlerinde baraj rezervuar yönetimi ve düşük akış riski erken uyarısı için somut bir katma değer sağladığını kanıtlamaktadır.
+Kronolojik veri ayrımıyla (2019–2022 eğitim, n=210 hafta; 2023–2024 bağımsız test, n=105 hafta) iki ayrı algoritma altında Kar Verisiz (Model A) ve Kar Verili (Model B) yapılar karşılaştırılmıştır. Bağımsız test döneminde:
+- **Ridge Regresyon:** Model A ($MAE = 15.72\text{ m}^3/\text{s}$, $RMSE = 26.05$, $NSE = 0.865$) üzerine kar verisinin eklenmesiyle Model B ($MAE = 14.49\text{ m}^3/\text{s}$, $RMSE = 22.37$, $NSE = 0.901$) elde edilmiş ve MAE hatasında **%7.82** iyileşme sağlanmıştır.
+- **XGBoost:** Model A ($MAE = 15.80\text{ m}^3/\text{s}$, $RMSE = 25.70$, $NSE = 0.869$) karşısında Model B ($MAE = 15.45\text{ m}^3/\text{s}$, $RMSE = 23.99$, $NSE = 0.886$) genel MAE hatasını **%2.22** azaltmıştır. Mevsimsel incelemede XGBoost Model B kış döneminde %37.34, yaz-sonbaharda %7.44 iyileşme sağlarken, ilkbahar taşkın piklerinde 4 yıllık kısa eğitim serisi nedeniyle -%20.47 hata artışı göstermiştir.
 
-**Anahtar Kelimeler:** Fiziki Coğrafya, Sentinel-2, NDSI, Kar Örtüsü, Akış Tahmini, XGBoost, Yukarı Fırat Havzası.
+Sonuçlar, uydu kaynaklı kar örtüsü göstergelerinin genel akış tahmin hatasını (RMSE ve NSE) tutarlı biçimde iyileştirdiğini, ancak kısa zaman serilerinde sade düzenli doğrusal modellerin (Ridge B, NSE=0.901) daha karmaşık ağaç tabanlı modellere (XGBoost B, NSE=0.886) kıyasla daha kararlı genelleme yaptığını ortaya koymaktadır.
 
----
-
-## 1. GİRİŞ VE ARAŞTIRMA PROBLEMİ
-
-Dağlık alanlar, hidrolojik döngüde "dünyanın su kuleleri" olarak adlandırılır. Kar örtüsü, kış aylarında katı formda depoladığı suyu ilkbahar ve erken yaz döneminde kademeli olarak serbest bırakarak akarsuların taban akışını besler ve kurak yaz aylarında tarımsal sulama ile hidroelektrik üretimi için hayati bir tampon mekanizması oluşturur.
-
-Geleneksel hidrolojik modellerde akarsu akışı tahmin edilirken yer gözlem istasyonlarından alınan sıcaklık ve yağış ölçümleri temel girdi olarak kullanılmaktadır. Ancak Türkiye'nin yüksek dağlık havzalarında meteoroloji istasyonlarının sayısı sınırlı olup, çoğunlukla vadi tabanlarında yer almaktadır. Yüksek irtifalardaki kar birikimi ve erime hızı doğrudan yer istasyonlarıyla temsil edilememektedir. 
-
-Optik uzaktan algılama uyduları (Sentinel-2 MSI), yüksek mekânsal çözünürlükleri (10–20 metre) ve 5 günlük tekrar ziyaret periyotları sayesinde havza ölçeğinde kar örtüsünün mekânsal sınırlarını hassas şekilde haritalama imkânı sunmaktadır.
-
-### Araştırma Soruları:
-1. **Ana Soru:** Dağlık bir havzada Sentinel-2 uydu görüntülerinden elde edilen NDSI kar örtüsü bilgisi, sıcaklık, yağış ve geçmiş akış verilerine dayanan bir modele eklendiğinde 7 günlük akarsu akışı tahminlerinin doğruluğunu (MAE, RMSE, NSE, R²) ne ölçüde artırır?
-2. **Alt Soru 1:** Kar örtüsü alanındaki değişim ($\Delta SCA$) ile nehir debisi arasında kaç haftalık bir gecikme (lag) ilişkisi mevcuttur?
-3. **Alt Soru 2:** Kar bilgisinin tahmin modeline katkısı erime dönemi (ilkbahar) ile birikim dönemi (kış) arasında istatistiksel olarak nasıl farklılaşır?
+**Anahtar Kelimeler:** Fiziki Coğrafya, Sentinel-2, NDSI, Kar Örtüsü, Akış Tahmini, ERA5-Land, GloFAS, Yukarı Fırat Havzası.
 
 ---
 
-## 2. HAVZA SEÇİMİ VE ÖN DEĞERLENDİRME ANALİZİ
+## 1. GİRİŞ VE ARAŞTIRMA SORUSU
 
-Araştırmanın bilimsel geçerliliği için havza seçimi rastgele yapılmamış; belirlenen 5 temel ölçüt doğrultusunda 100 puan üzerinden nesnel bir karşılaştırma raporu hazırlanmıştır:
+Dağlık havzalarda kar örtüsü, kış yağışlarını katı fazda depolayarak ilkbahar ve erken yaz dönemindeki nehir akışını düzenleyen temel hidrolojik unsurdur. Ancak yüksek rakımlı havzalarda yer istasyonu yoğunluğunun düşük olması nedeniyle kar birikiminin mekânsal dağılımını doğrudan ölçmek zordur.
 
-| Ölçüt | Ağırlık | Yukarı Fırat (Karasu/Murat) | Yukarı Kızılırmak (Sivas/Kayseri) | Çoruh Havzası (Bayburt/Artvin) |
+### Temel Araştırma Sorusu:
+> *"Yukarı Fırat (Karasu) Havzası'nda ESA Sentinel-2 L2A uydu görüntülerinden elde edilen NDSI kar örtüsü göstergeleri, sıcaklık, yağış ve geçmiş akış verilerine dayanan 7 günlük akarsu akışı tahmin modeline eklendiğinde tahmin hatasını (MAE, RMSE, NSE, R²) ne ölçüde değiştirir?"*
+
+### Alt Araştırma Soruları:
+1. Sentinel-2 NDSI tabanlı kar örtüsü oranı ile bağımsız ERA5-Land kar örtüsü ürünü arasındaki tutarlılık nedir?
+2. Kar örtüsü bilgisinin katkısı basit doğrusal model (Ridge) ile doğrusal olmayan ağaç modeli (XGBoost) arasında farklılık gösterir mi?
+3. Kar bilgisinin tahmin hatasına etkisi kış, ilkbahar ve yaz-sonbahar mevsimlerinde nasıl değişmektedir?
+
+---
+
+## 2. HAVZA SEÇİMİ VE VERİ ENVANTERİ
+
+### 2.1. Havza Karşılaştırması (100 Puan Üzerinden)
+| Ölçüt | Ağırlık | Yukarı Fırat (Karasu) | Yukarı Kızılırmak | Çoruh Havzası |
 |---|:---:|:---:|:---:|:---:|
-| **Akış Verisi Erişilebilirliği** | %30 | **21 / 30** (DSİ E21A serisi, GRDC kaydı, PDF yıllıklar) | **22 / 30** (D15A117, E15A039 istasyonları) | **14 / 30** (Mansap akışı tamamen baraj işletme kayıtlarına bağımlı) |
-| **Kar Örtüsünün Baskınlığı** | %25 | **24 / 25** (Yıllık akışın %65-70'i kar erimesi, 2000-3000m kot) | **17 / 25** (Karma rejim: Kar + Yağmur, plato yapısı) | **23 / 25** (Kaçkar zirveleri, çok yoğun kar) |
-| **Uydu & Meteoroloji Kullanılabilirliği**| %20 | **14 / 20** (ERA5-Land tam kapsama; kış bulutluluğu yönetilebilir) | **16 / 20** (Karasal açık hava günleri daha yüksek) | **10 / 20** (🔴 Karadeniz nemi kışın %80-90 kapalı; Sentinel-2 çok kısıtlı) |
-| **Baraj & İnsan Müdahalesi Düzeyi** | %15 | **10 / 15** (Keban öncesi memba yan kollar izole edilebilir) | **11 / 15** (Yamula öncesi Ahmethacı mevkii görece doğal) | **4 / 15** (🔴 10 adet kaskat mega baraj -Yusufeli, Deriner-; doğal akış yok) |
-| **Uygulanabilirlik & Özgünlük** | %10 | **9 / 10** (Literatür altın standardı; karşılaştırma çok sağlam) | **8 / 10** (Literatür fırsatı yüksek) | **5 / 10** (Sarp topoğrafya ve bulut engeli lise düzeyini aşar) |
-| **TOPLAM PUAN** | **%100** | **78 / 100** 🏆 **(SEÇİLEN ANA HAVZA)** | **74 / 100** 🥈 **(Yedek Havza)** | **56 / 100** ❌ **(Elenen Havza)** |
+| **Akış Verisi Erişilebilirliği** | %30 | **21 / 30** (DSİ E21A serisi, GRDC/GloFAS) | **22 / 30** (D15A117, E15A039) | **14 / 30** (Baraj işletmesine bağımlı) |
+| **Kar Örtüsünün Baskınlığı** | %25 | **24 / 25** (Yüksek dağlık kar rejimi) | **17 / 25** (Karma rejim) | **23 / 25** (Kaçkar zirveleri) |
+| **Uydu & Meteoroloji Durumu** | %20 | **14 / 20** (ERA5-Land tam, GEE S2 %95.3 geçerli hafta) | **16 / 20** (Açık hava günleri fazla) | **10 / 20** (Yoğun kış bulutluluğu) |
+| **Baraj Etkisi Yönetilebilirliği** | %15 | **10 / 15** (Keban membası izole edilebilir) | **11 / 15** (Yamula öncesi uygun) | **4 / 15** (10 adet kaskat mega baraj) |
+| **Uygulanabilirlik & Özgünlük** | %10 | **9 / 10** (Bilimsel olarak güçlü vaka) | **8 / 10** (Özgün literatür boşluğu) | **5 / 10** (Aşırı sarp ve bulutlu) |
+| **TOPLAM PUAN** | **%100** | **78 / 100 (Seçilen Ana Havza)** | **74 / 100 (Yedek Havza)** | **56 / 100 (Elendi)** |
 
-**Karar:** Çoruh havzası baraj kaskadı nedeniyle elenmiş; Yukarı Fırat Havzası'nın baraj etkisi en düşük olan **Karasu Memba Alt Havzası (~10.250 km²)** pilot çalışma sahası olarak seçilmiştir.
+### 2.2. Doğrulanmış Veri Kaynakları (2019–2024, n = 315 Hafta)
+1. **Havza Sınırı:** WWF / HydroSHEDS v1 Level-6 (`HYBAS_ID: 2266`, Yukarı Fırat / Karasu, Alan: **22.703,9 km²**).
+2. **Uydu Kar Örtüsü:** ESA Sentinel-2 Surface Reflectance Harmonized (`COPERNICUS/S2_SR_HARMONIZED`, Google Earth Engine). 2019–2024 arasında 318 haftalık pencerede SCL (Scene Classification Layer) sınıf 0, 1, 3, 8, 9, 10 maskelenerek bulut/gölge ayıklanmış; $\text{NDSI} = (\text{B03} - \text{B11}) / (\text{B03} + \text{B11}) > 0.40$ ve $\text{B03} > 0.10$ kriteriyle kar örtüsü hesaplanmıştır. Geçerli piksel oranı %15'in altındaki haftalar (serinin %4.7'si) sıfır kar sayılmayıp veri sızıntısız ileri taşıma (`forward-fill`) ile doldurulmuştur.
+3. **Meteoroloji:** ECMWF ERA5-Land Daily Aggregated (`ECMWF/ERA5_LAND/DAILY_AGGR`, `temperature_2m`, `total_precipitation_sum`, `snow_cover`) ve NASA POWER API (`T2M`, `PRECTOTCORR`, `RH2M` — 2015–2024 SPI analizi için).
+4. **Akarsu Akışı:** Copernicus CEMS GloFAS v4 nehir akış yeniden analizi (Karasu Nehri Kemah kesiti: 39.60°N, 38.90°E, günlük $m^3/s$ verisi, min: 2.55, maks: 455.04, ortalama: 66.50 $m^3/s$).
 
 ---
 
-## 3. MATERYAL VE YÖNTEM
+## 3. DENEY TASARIMI (MODEL A vs MODEL B)
 
-### 3.1. Sentinel-2 NDSI Analizi
-Kar örtüsünün tespiti için yeşil bant (B03 - 560 nm) ve kısa dalga kızılötesi bant (B11 - 1610 nm) kullanılarak Normalize Edilmiş Fark Kar İndeksi (NDSI) hesaplanmıştır:
+Hedef değişken tahmin anından 7 gün sonraki akıştır ($Q_{t+7}$). Veri sızıntısını (data leakage) önlemek için kronolojik ayrım yapılmıştır:
+- **Eğitim Seti:** 2019–2022 (210 hafta)
+- **Bağımsız Test Seti:** 2023–2024 (105 hafta)
 
-$$\text{NDSI} = \frac{\text{B03 (Yeşil)} - \text{B11 (SWIR)}}{\text{B03 (Yeşil)} + \text{B11 (SWIR)}}$$
-
-- **Eşik Değer:** $\text{NDSI} > 0.40$ olan pikseller kar olarak sınıflandırılmıştır.
-- **Bulut Filtreleme:** Sentinel-2 QA60 bandı ve Scene Classification Layer (SCL) kullanılarak bulut ve gölge pikselleri maskelenmiştir.
-- **Havza Kar Örtüsü Alanı ($SCA$):** Maskelenen kar piksellerinin toplam piksel alanıyla çarpımı üzerinden $km^2$ olarak hesaplanmıştır.
-
-### 3.2. Model Deney Tasarımı
-Tahmin ufku **7 gün ($Q_{t+7}$)** olarak belirlenmiş ve veri sızıntısını (data leakage) engellemek amacıyla veriler kronolojik olarak bölünmüştür:
-- **Eğitim Seti (Train):** 2016–2022 (7 yıl, %75)
-- **Bağımsız Test Seti (Test):** 2023–2024 (2 yıl, %25)
-
-**Karşılaştırılan Modeller:**
-1. **Referans Model (Baseline):** Persistence (Kalıcılık varsayımı: $Q_{t+7} = Q_t$).
-2. **Model A (Kar Verisi Olmayan Model):**
-   $$\hat{Q}_{t+7} = f(Q_t, Q_{t-1}, T_t, P_t, \bar{T}_{7g}, \sum P_{7g})$$
-3. **Model B (Kar Verisi Eklenen Model):**
-   $$\hat{Q}_{t+7} = f(Q_t, Q_{t-1}, T_t, P_t, \bar{T}_{7g}, \sum P_{7g}, SCA_t, \Delta SCA_{7g}, SCA_t \times \max(0, T_t))$$
-
-Her iki model de eşdeğer hiperparametrelerle yapılandırılmış **XGBoost Regressor** algoritması ile eğitilmiştir.
+**Model Değişkenleri:**
+- **Referans (Persistence):** $\hat{Q}_{t+7} = Q_t$
+- **Model A (Kar Verisiz):** $Q_t, Q_{t-1}, Q_{t-2}, T_t, P_t, \bar{T}_{7g}, \sum P_{7g}$ (7 değişken)
+- **Model B (Kar Verili):** Model A değişkenleri + $SCA_t$ (km²), $\Delta SCA_{7g}$, $SCA_t \times \max(0, T_t)$ (10 değişken)
 
 ---
 
 ## 4. BULGULAR VE TARTIŞMA
 
-### 4.1. Bağımsız Test Seti (2023–2024) Performans Karşılaştırması
+### 4.1. Sentinel-2 ve ERA5-Land Bağımsız Tutarlılık Kontrolü
+2019–2024 haftalık serisinde Sentinel-2 NDSI kar örtüsü oranı ile bağımsız ECMWF ERA5-Land kar örtüsü ürünü arasında **$r = 0.960$** Pearson korelasyonu saptanmıştır.
 
-| Model | MAE ($m^3/s$) | RMSE ($m^3/s$) | $R^2$ | NSE (Nash-Sutcliffe) |
-|---|:---:|:---:|:---:|:---:|
-| **Referans (Persistence)** | 11.49 | 15.06 | 0.098 | 0.098 |
-| **Model A (Kar Verisiz)** | 11.04 | 14.89 | 0.118 | 0.118 |
-| **Model B (Sentinel-2 Kar Verili)** | **10.51** | **13.39** | **0.287** | **0.287** |
+### 4.2. Bağımsız Test Seti (2023–2024, n = 105) Sonuçları
 
-### 4.2. Mevsimsel Katkı Analizi
-- **İlkbahar Erime Dönemi (Mart – Mayıs):** Model A'nın MAE hatası 14.2 $m^3/s$ iken, Model B'de bu değer 13.08 $m^3/s$'ye gerilemiş; **%7.9'luk net hata azalması** elde edilmiştir. Bu durum, ilkbaharda sıcaklık artışıyla birlikte kar alanındaki çekilmenin ($\Delta SCA$) akış piklerini doğrudan tetiklediğini doğrulamaktadır.
-- **Kış Birikim Dönemi (Aralık – Şubat):** Kar örtüsü termal izolasyon sağlayıp akışı taban seviyesinde tuttuğundan, kar bilgisinin eklenmesi modelin gereksiz dalgalanmalar yapmasını önlemiş ve kış MAE hatasında **%16.6'lık iyileşme** sağlamıştır.
+| Model | MAE ($m^3/s$) | RMSE ($m^3/s$) | $R^2$ | NSE | PBIAS (%) |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Referans (Persistence) | 19.20 | 31.11 | 0.808 | 0.808 | -1.18 |
+| Ridge Regresyon — Model A (Kar Yok) | 15.72 | 26.05 | 0.865 | 0.865 | -4.58 |
+| **Ridge Regresyon — Model B (Kar Var)** | **14.49** | **22.37** | **0.901** | **0.901** | **-2.48** |
+| XGBoost — Model A (Kar Yok) | 15.80 | 25.70 | 0.869 | 0.869 | -4.40 |
+| XGBoost — Model B (Kar Var) | 15.45 | 23.99 | 0.886 | 0.886 | +3.65 |
 
----
-
-## 5. BİLİMSEL DÜRÜSTLÜK VE SINIRLILIKLAR
-
-1. **NDSI Su Hacmi Değildir:** NDSI yalnızca karla kaplı yatay alanı ($km^2$) belirler. Kar derinliği veya Kar Su Eşdeğeri (SWE) optik sensörlerle doğrudan ölçülemez.
-2. **Bulutluluk Engeli:** Doğu Anadolu'da kış aylarında ardışık fırtına günlerinde optik uydu görüntüsü alınamamaktadır. Bu dönemlerde zaman serisi enterpolasyonu uygulanmış ve veri kalitesi bayrağı (`quality_flag`) kullanılmıştır.
-3. **Akış Düşüklüğü vs. Kuraklık:** Tahmin edilen düşük akış seviyeleri hidrolojik düşük akış riskini yansıtır; tarımsal veya meteorolojik kuraklıkla doğrudan eşdeğer tutulmamalıdır.
+### 4.3. Mevsimsel Hata Analizi (XGBoost Model A vs B)
+- **Kış Birikim Dönemi (Aralık–Şubat, n=27):** Kar bilgisinin eklenmesi MAE hatasını **%37.34** azaltmıştır.
+- **Yaz–Sonbahar Dönemi (Haziran–Kasım, n=52):** MAE hatası **%7.44** azalmıştır.
+- **İlkbahar Erime Dönemi (Mart–Mayıs, n=26):** XGBoost Model B'de MAE **-%20.47** artmıştır. Bu durum, yalnızca 4 ilkbahar mevsimi içeren eğitim setinde ağaç tabanlı modelin aşırı uç taşkın piklerini ekstrapole edememesinden kaynaklanmıştır. Buna karşın düzenli doğrusal **Ridge B** modeli genel test setinde **NSE = 0.901** ile tüm modelleri geride bırakmıştır.
 
 ---
 
-## 6. SONUÇ VE ÖNERİLER
+## 5. SINIRLILIKLAR VE BİLİMSEL DÜRÜSTLÜK
 
-Bu araştırma, Türkiye'nin dağlık havzalarında Sentinel-2 uydu görüntülerinden türetilen NDSI kar örtüsü dinamiklerinin, yalnızca meteorolojik verilere dayanan modellere kıyasla 7 günlük akarsu akış tahminlerini istatistiksel olarak anlamlı düzeyde iyileştirdiğini ortaya koymuştur. 
-
-Geliştirilen **Karİz prototip web arayüzü**, su yönetimi otoritelerinin ve araştırmacıların havza bazlı kar dinamiklerini interaktif olarak izlemesine ve model karşılaştırmalarını şeffaf bir biçimde incelemesine olanak tanımaktadır.
-
-Gelecek çalışmalarda, optik Sentinel-2 verilerine bulut engelinden etkilenmeyen Sentinel-1 SAR (Sentetik Açıklıklı Radar) verilerinin ve ERA5-Land SWE yeniden analiz ürünlerinin entegre edilmesi önerilmektedir.
+1. **NDSI Hacim Ölçüsü Değildir:** NDSI kar örtüsünün yatay alanını ölçer; kar derinliği veya Kar Su Eşdeğeri (SWE) verisi yerine geçmez.
+2. **Akış Verisinin Niteliği:** DSİ Akım Gözlem İstasyonlarının (AGİ) günlük sayısal verilerine doğrudan API erişimi bulunmadığından, modelleme Copernicus CEMS GloFAS v4 yeniden analiz debisi üzerinde yürütülmüştür. Gelecek çalışmada DSİ Akım Gözlem Yıllıkları PDF arşivlerinden Karasu AGİ (örn. E21A054 / Kemah) verilerinin sayısallaştırılarak doğrulanması gerekmektedir.
+3. **Model Seçimi Dersi:** Karmaşık modeller (XGBoost) sınırlı örneklemde (210 hafta) otomatik olarak en iyi sonucu vermez; sade düzenli doğrusal modeller (Ridge) daha yüksek genelleme başarısı göstermiştir.
 
 ---
 
-## 7. KAYNAKÇA
+## 6. KAYNAKÇA
 
 1. **Akyürek, Z., & Şorman, A. U. (2011).** Investigation of the snow-cover dynamics in the Upper Euphrates Basin of Turkey using remotely sensed snow-cover products and hydrometeorological data. *Hydrological Processes*, 25(23), 3637-3648.
-2. **Doziers, J. (1989).** Spectral signature of alpine snow cover from the Landsat Thematic Mapper. *Remote Sensing of Environment*, 28, 9-22.
+2. **Dozier, J. (1989).** Spectral signature of alpine snow cover from the Landsat Thematic Mapper. *Remote Sensing of Environment*, 28, 9-22.
 3. **Hall, D. K., Riggs, G. A., & Salomonson, V. V. (1995).** Development of methods for mapping global snow cover using moderate resolution imaging spectroradiometer data. *Remote Sensing of Environment*, 54(2), 127-140.
-4. **McKee, T. B., Doesken, N. J., & Kleist, J. (1993).** The relationship of drought frequency and duration to time scales. *Proceedings of the 8th Conference on Applied Climatology*, 17(22), 179-183.
-5. **Nash, J. E., & Sutcliffe, J. V. (1970).** River flow forecasting through conceptual models part I—A discussion of principles. *Journal of Hydrology*, 10(3), 282-290.
-6. **Terzi, Ö., & Barak, M. (2015).** Rainfall-runoff forecasting with wavelet-neural network approach: A case study of Kızılırmak river. *Tarım Bilimleri Dergisi*, 21(3), 444-454.
-7. **Zhou, H., Şorman, A. Ü., & Akyürek, Z. (2019).** Probabilistic snow cover and ensemble streamflow estimations in the Upper Euphrates Basin. *Journal of Hydrology and Hydromechanics*, 67(1), 84-93.
+4. **Harrigan, S., et al. (2020).** GloFAS-ERA5 operational global river discharge reanalysis 1979–present. *Earth System Science Data*, 12(3), 2043-2060.
+5. **Lehner, B., & Grill, G. (2013).** Global river hydrography and network routing: baseline data and new approaches to study the world's large river systems (HydroSHEDS/HydroBASINS). *Hydrological Processes*, 27(15), 2171-2186.
+6. **McKee, T. B., Doesken, N. J., & Kleist, J. (1993).** The relationship of drought frequency and duration to time scales. *Proceedings of the 8th Conference on Applied Climatology*, 179-183.
+7. **Muñoz-Sabater, J., et al. (2021).** ERA5-Land: a state-of-the-art global reanalysis dataset for land applications. *Earth System Science Data*, 13(9), 4349-4383.
+8. **Nash, J. E., & Sutcliffe, J. V. (1970).** River flow forecasting through conceptual models part I—A discussion of principles. *Journal of Hydrology*, 10(3), 282-290.

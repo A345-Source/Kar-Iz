@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}KarİZ — Basit Akış Tahmini{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <div class="page-badge">TAHMİN MODÜLÜ · OTOMATİT VERİ ÇEKİMİ</div>
+        <h1 class="page-title">7 Günlük Akarsu Akışı Tahmini</h1>
+        <p class="page-subtitle">
+            Seçtiğiniz tarihten 7 gün sonrasındaki Karasu Nehri akışını tahmin eder.
+            Model A sadece sıcaklık ve yağış gibi verileri kullanır; Model B ona ek olarak
+            uydudan ölçülen kar örtüsü bilgisini de ekleyerek daha iyileştirilmiş tahmin yapar.
+        </p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="tahmin-kart">
+            <div class="tahmin-baslik">
+                <h3>1. Tarih Seçin</h3>
+                <p>Mevcut veri setinden bir gün/hafta seçin.</p>
+            </div>
+
+            <div class="form-grup">
+                <label for="tarihSecim">Tarih</label>
+                <select id="tarihSecim" class="secim-kutusu">
+                    <option value="">-- Tarih seçin --</option>
+                    {% for t in tarihler %}
+                    <option value="{{ t }}">{{ t }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-grup">
+                <button id="tahminEtBtn" class="btn-tahmin" disabled>Tahmin Yap</button>
+            </div>
+
+            <div id="sonucAlani" class="sonuc-kutusu" style="display:none;">
+                <div class="sonuc-baslik">
+                    <h3>2. Tahmin Sonucu</h3>
+                    <span class="tarih-etiket" id="sonucTarih"></span>
+                </div>
+
+                <div class="metrik-satir">
+                    <div class="metrik-kutu">
+                        <div class="metrik-deger" id="degerA">—</div>
+                        <div class="metrik-etiket">Model A<br>(Kar Verisiz)</div>
+                    </div>
+                    <div class="metrik-kutu">
+                        <div class="metrik-deger" id="degerB">—</div>
+                        <div class="metrik-etiket">Model B<br>(Kar Verili)</div>
+                    </div>
+                    <div class="metrik-kutu vurgu">
+                        <div class="metrik-deger" id="degerFark">—</div>
+                        <div class="metrik-etiket">Fark (B − A)</div>
+                    </div>
+                </div>
+
+                <!-- Grafik Kartı -->
+                <div class="grafik-karti">
+                    <canvas id="tahminGrafik"></canvas>
+                </div>
+
+                <div class="girdi-bilgisi" id="girdiBilgisi">
+                    <h4>Kullanılan Girdiler</h4>
+                    <div class="girdi-listesi">
+                        <div class="girdi-satir"><span>Akış:</span> <span id="gAkis">—</span> m³/s</div>
+                        <div class="girdi-satir"><span>Sıcaklık:</span> <span id="gSicaklik">—</span> °C</div>
+                        <div class="girdi-satir"><span>Yağış:</span> <span id="gYagis">—</span> mm</div>
+                        <div class="girdi-satir"><span>Kar Alanı:</span> <span id="gKar">—</span> km²</div>
+                    </div>
+                </div>
+
+                <div class="not-kutusu">
+                    <p><strong>Ne ölçülüyor?</strong> Seçtiğiniz tarihten 7 gün sonraki nehir akışı (m³/s cinsinden).</p>
+                    <p><strong>Model A vs Model B:</strong> Model A sadece sıcaklık ve yağış gibi verileri kullanır. Model B bu verilere ek olarak uyduyla ölçülen kar örtüsünü de ekler. Bu sayDA kış ve ilkbaharda kar erimesinin akışa etkisi daha iyi hesaplanır.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let tahminChart = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    const secim = document.getElementById('tarihSecim');
+    const btn = document.getElementById('tahminEtBtn');
+    const sonuc = document.getElementById('sonucAlani');
+
+    secim.addEventListener('change', function() {
+        btn.disabled = !this.value;
+        sonuc.style.display = 'none';
+    });
+
+    btn.addEventListener('click', function() {
+        const tarih = secim.value;
+        btn.textContent = 'Hesaplanıyor...';
+        btn.disabled = true;
+
+        fetch(`/api/basit-tahmin?tarih=${encodeURIComponent(tarih)}`)
+            .then(r => r.json())
+            .then(data => {
+                btn.textContent = 'Tahmin Yap';
+                btn.disabled = false;
+
+                if (data.hata) {
+                    alert('Hata: ' + data.hata);
+                    return;
+                }
+
+                document.getElementById('sonucTarih').textContent = data.tarih;
+                document.getElementById('degerA').textContent = data.tahmin_A_m3s + ' m³/s';
+                document.getElementById('degerB').textContent = data.tahmin_B_m3s + ' m³/s';
+                document.getElementById('degerFark').textContent = data.fark_m3s + ' m³/s';
+
+                document.getElementById('gAkis').textContent = data.girdiler.akis_m3s;
+                document.getElementById('gSicaklik').textContent = data.girdiler.sicaklik_C;
+                document.getElementById('gYagis').textContent = data.girdiler.yagis_mm;
+                document.getElementById('gKar').textContent = data.girdiler.kar_alani_km2;
+
+                cizGrafik(data.tahmin_A_m3s, data.tahmin_B_m3s);
+
+                sonuc.style.display = 'block';
+                sonuc.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            })
+            .catch(err => {
+                btn.textContent = 'Tahmin Yap';
+                btn.disabled = false;
+                alert('Sunucu hatası: ' + err);
+            });
+    });
+});
+
+function cizGrafik(degerA, degerB) {
+    const ctx = document.getElementById('tahminGrafik').getContext('2d');
+
+    if (tahminChart) tahminChart.destroy();
+
+    tahminChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Model A (Kar Yok)', 'Model B (Kar Var)'],
+            datasets: [{
+                label: 'Tahmini Akış (m³/s)',
+                data: [degerA, degerB],
+                backgroundColor: ['#4ECDC4', '#FF6B6B'],
+                borderColor: ['#45B7D1', '#FF4757'],
+                borderWidth: 2,
+                borderRadius: 6,
+                barThickness: 60
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: 'rgba(0,0,0,0.7)',
+                    titleColor: '#fff',
+                    bodyColor: '#fff',
+                    callbacks: {
+                        label: function(ctx) {
+                            return ctx.parsed.y + ' m³/s';
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Akış (m³/s)',
+                        color: '#64748B'
+                    },
+                    ticks: { color: '#64748B' },
+                    grid: { color: '#EEF2F6' }
+                },
+                x: {
+                    ticks: { color: '#64748B', font: { size: 14, weight: 'bold' } },
+                    grid: { display: false }
+                }
+            },
+            animation: {
+                duration: 1000,
+                easing: 'easeOutQuart'
+            }
+        }
+    });
+}
+</script>
+{% endblock %}

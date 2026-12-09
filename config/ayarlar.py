@@ -62,80 +62,125 @@ KAR_AYLARI = [1, 2, 3, 12]  # Ocak, Şubat, Mart, Aralık
 TUM_AYLAR = list(range(1, 13))
 
 # -----------------------------------------------------------------------------
-# Türkiye'nin Temel Baraj Havzaları
+# Türkiye'nin 7 Coğrafi Bölgesinden 7 Temsili HydroSHEDS Havzası
 # -----------------------------------------------------------------------------
-# Her havza: (isim, merkez enlemi, merkez boylamı, yaklaşık alan km²)
-# Bu koordinatlar NASA POWER meteoroloji verisi çekmek için kullanılacak
+# Her bölge için WWF/HydroSHEDS Level-6 havza sınırı, merkez koordinatı
+# ve Copernicus GloFAS v4 akarsu çıkış (debi) noktası tanımlıdır.
 
-HAVZALAR = {
-    "Konya_Kapali": {
-        "isim": "Konya Kapalı Havzası",
-        "lat": 37.87,
-        "lon": 32.49,
-        "alan_km2": 53850,
-        "il": "Konya",
-        "renk": "#FF6B6B"
+BOLGELER = {
+    "dogu_anadolu": {
+        "kod": "dogu_anadolu",
+        "bolge_adi": "Doğu Anadolu",
+        "havza_adi": "Yukarı Fırat (Karasu)",
+        "isim": "Doğu Anadolu — Yukarı Fırat (Karasu)",
+        "kesit": "Kemah",
+        "hybas_id": 2060668190,
+        "lat": 39.70,
+        "lon": 39.50,
+        "glofas_lat": 39.60,
+        "glofas_lon": 38.90,
+        "alan_km2": 22703.9,
+        "il": "Erzincan / Erzurum",
+        "renk": "#1B4965"
     },
-    "Seyhan": {
-        "isim": "Seyhan Havzası",
-        "lat": 37.97,
-        "lon": 35.32,
-        "alan_km2": 20731,
-        "il": "Adana",
-        "renk": "#4ECDC4"
+    "ic_anadolu": {
+        "kod": "ic_anadolu",
+        "bolge_adi": "İç Anadolu",
+        "havza_adi": "Yukarı Kızılırmak",
+        "isim": "İç Anadolu — Yukarı Kızılırmak",
+        "kesit": "Sivas / Yamula",
+        "hybas_id": 2060636260,
+        "lat": 39.65,
+        "lon": 36.80,
+        "glofas_lat": 39.73,
+        "glofas_lon": 37.02,
+        "alan_km2": 34175.7,
+        "il": "Sivas / Kayseri",
+        "renk": "#B45309"
     },
-    "Firat": {
-        "isim": "Fırat Havzası",
-        "lat": 38.50,
-        "lon": 39.00,
-        "alan_km2": 127304,
-        "il": "Elazığ",
-        "renk": "#45B7D1"
+    "karadeniz": {
+        "kod": "karadeniz",
+        "bolge_adi": "Karadeniz",
+        "havza_adi": "Çoruh Havzası",
+        "isim": "Karadeniz — Çoruh",
+        "kesit": "Artvin / Borçka",
+        "hybas_id": 2060005120,
+        "lat": 40.65,
+        "lon": 41.50,
+        "glofas_lat": 41.18,
+        "glofas_lon": 41.82,
+        "alan_km2": 22011.6,
+        "il": "Artvin / Bayburt",
+        "renk": "#157F73"
     },
-    "Kizilirmak": {
-        "isim": "Kızılırmak Havzası",
-        "lat": 40.50,
-        "lon": 34.00,
-        "alan_km2": 78180,
-        "il": "Kırıkkale",
-        "renk": "#96CEB4"
+    "akdeniz": {
+        "kod": "akdeniz",
+        "bolge_adi": "Akdeniz",
+        "havza_adi": "Seyhan Havzası",
+        "isim": "Akdeniz — Seyhan",
+        "kesit": "Adana / Çatalan",
+        "hybas_id": 2060001450,
+        "lat": 37.80,
+        "lon": 35.50,
+        "glofas_lat": 36.95,
+        "glofas_lon": 35.25,
+        "alan_km2": 20750.5,
+        "il": "Adana / Kayseri",
+        "renk": "#D97706"
     },
-    "Sakarya": {
-        "isim": "Sakarya Havzası",
-        "lat": 40.00,
-        "lon": 30.00,
-        "alan_km2": 58160,
-        "il": "Sakarya",
-        "renk": "#FFEAA7"
+    "ege": {
+        "kod": "ege",
+        "bolge_adi": "Ege",
+        "havza_adi": "Gediz Havzası",
+        "isim": "Ege — Gediz",
+        "kesit": "Manisa / Salihli",
+        "hybas_id": 2060002830,
+        "lat": 38.65,
+        "lon": 28.40,
+        "glofas_lat": 38.58,
+        "glofas_lon": 27.95,
+        "alan_km2": 16758.9,
+        "il": "Manisa / İzmir",
+        "renk": "#7C3AED"
     },
-    "Gediz": {
-        "isim": "Gediz Havzası",
-        "lat": 38.67,
-        "lon": 28.00,
-        "alan_km2": 16949,
-        "il": "İzmir",
-        "renk": "#DDA0DD"
+    "marmara": {
+        "kod": "marmara",
+        "bolge_adi": "Marmara",
+        "havza_adi": "Susurluk Havzası",
+        "isim": "Marmara — Susurluk",
+        "kesit": "Bursa / M.Kemalpaşa",
+        "hybas_id": 2060003240,
+        "lat": 39.95,
+        "lon": 28.50,
+        "glofas_lat": 40.25,
+        "glofas_lon": 28.35,
+        "alan_km2": 23745.5,
+        "il": "Bursa / Balıkesir",
+        "renk": "#0284C7"
     },
-    "Yesilirmak": {
-        "isim": "Yeşilırmak Havzası",
-        "lat": 40.50,
-        "lon": 36.50,
-        "alan_km2": 36114,
-        "il": "Samsun",
-        "renk": "#98D8C8"
-    },
-    "Buyuk_Menderes": {
-        "isim": "Büyük Menderes Havzası",
-        "lat": 37.83,
-        "lon": 28.75,
-        "alan_km2": 24976,
-        "il": "Aydın",
-        "renk": "#F7DC6F"
+    "guneydogu_anadolu": {
+        "kod": "guneydogu_anadolu",
+        "bolge_adi": "Güneydoğu Anadolu",
+        "havza_adi": "Yukarı Dicle",
+        "isim": "Güneydoğu Anadolu — Yukarı Dicle",
+        "kesit": "Diyarbakır",
+        "hybas_id": 2060690740,
+        "lat": 37.85,
+        "lon": 40.35,
+        "glofas_lat": 37.85,
+        "glofas_lon": 40.35,
+        "alan_km2": 14656.1,
+        "il": "Diyarbakır / Batman",
+        "renk": "#BE123C"
     }
 }
 
-# Varsayılan havza (tahmin formu için başlangıç değeri)
-VARSAYILAN_HAVZA = "Kizilirmak"
+# Geriye dönük uyumluluk: SPI ve meteoroloji modülleri HAVZALAR sözlüğünü kullanır
+HAVZALAR = BOLGELER
+
+# Varsayılan bölge
+VARSAYILAN_BOLGE = "dogu_anadolu"
+VARSAYILAN_HAVZA = "dogu_anadolu"
 
 # -----------------------------------------------------------------------------
 # NASA POWER API Ayarları
@@ -233,7 +278,17 @@ ISLENMIS_VERI_DIZINI = os.path.join(PROJE_DIZINI, "data", "processed")
 MODEL_DIZINI = os.path.join(PROJE_DIZINI, "models")
 
 # Rapor ve görsel dizini
-RAPOR_DIZINI = os.path.join(PROJE_DIZINI, "reports", "gorseller")
+RAPOR_KOK_DIZINI = os.path.join(PROJE_DIZINI, "reports")
+RAPOR_DIZINI = os.path.join(RAPOR_KOK_DIZINI, "gorseller")
+
+# 7 Bölge alt dizinleri
+BOLGE_HAM_DIZINI = os.path.join(HAM_VERI_DIZINI, "bolgeler")
+BOLGE_ISLENMIS_DIZINI = os.path.join(ISLENMIS_VERI_DIZINI, "bolgeler")
+BOLGE_MODEL_DIZINI = os.path.join(MODEL_DIZINI, "bolgeler")
+YEDI_BOLGE_GEOJSON_DOSYA = os.path.join(HAM_VERI_DIZINI, "turkiye_7_bolge_hydrosheds.geojson")
+YEDI_BOLGE_DENEY_VERISI_DOSYA = os.path.join(ISLENMIS_VERI_DIZINI, "kariz_7_bolge_deney_verisi.csv")
+YEDI_BOLGE_KAR_ZAMAN_SERISI_DOSYA = os.path.join(ISLENMIS_VERI_DIZINI, "kar_zaman_serisi_7_bolge.csv")
+YEDI_BOLGE_DENEY_SONUC_DOSYA = os.path.join(RAPOR_KOK_DIZINI, "bilimsel_deney_7_bolge.json")
 
 # Önemli CSV dosyaları
 KAR_ZAMAN_SERISI_DOSYA = os.path.join(ISLENMIS_VERI_DIZINI, "kar_zaman_serisi.csv")

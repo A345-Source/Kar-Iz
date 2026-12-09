@@ -63,8 +63,8 @@ def nasa_power_veri_cek(lat, lon, baslangic_yili, bitis_yili, parametreler=None)
         'community': NASA_TOPLULUK,
         'longitude': lon,
         'latitude': lat,
-        'start': f"{baslangic_yili}0101",
-        'end': f"{bitis_yili}1231",
+        'start': f"{baslangic_yili}",
+        'end': f"{bitis_yili}",
         'format': 'JSON'
     }
     
@@ -122,12 +122,14 @@ def nasa_veriyi_dataframe_donustur(nasa_verisi, lat, lon, havza_adi):
     referans_param = list(nasa_verisi.keys())[0]
     
     for tarih_str, _ in nasa_verisi[referans_param].items():
-        # "202401" → yıl=2024, ay=1
-        if tarih_str == 'ANN':  # Yıllık ortalama, atla
+        # "202401" → yıl=2024, ay=1 ("YYYY13" veya "ANN" yıllık özetini atla)
+        if tarih_str == 'ANN' or not tarih_str.isdigit() or len(tarih_str) != 6:
             continue
-        
+
         yil = int(tarih_str[:4])
         ay = int(tarih_str[4:6])
+        if ay < 1 or ay > 12:
+            continue
         
         satir = {
             'havza': havza_adi,
@@ -169,7 +171,8 @@ def nasa_veriyi_dataframe_donustur(nasa_verisi, lat, lon, havza_adi):
         )
         df['yagis_mm'] = df['yagis_mm_gun'] * df['gun_sayisi']
         df.drop(columns=['yagis_mm_gun', 'gun_sayisi'], inplace=True)
-    
+
+    df = df.dropna(subset=['sicaklik_C', 'yagis_mm']).reset_index(drop=True)
     return df
 
 

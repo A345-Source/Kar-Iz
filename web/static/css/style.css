@@ -578,11 +578,108 @@ body {
     color: var(--brand-primary);
 }
 
-.btn-chip.active, .btn-year.active, .btn-month.active, .btn-havza.active {
+.btn-chip.active, .btn-year.active, .btn-month.active, .btn-havza.active, .btn-bolge.active {
     background-color: var(--brand-primary);
     border-color: var(--brand-primary);
     color: #FFFFFF;
     font-weight: 600;
+}
+
+/* 7 Bölge Seçici Bar */
+.bolge-secici-bar {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.bolge-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.btn-bolge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-mid);
+    color: var(--text-secondary);
+    padding: 0.4rem 0.8rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.btn-bolge:hover {
+    border-color: var(--brand-secondary);
+    color: var(--brand-primary);
+}
+
+.bolge-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.btn-bolge.active .bolge-dot {
+    box-shadow: 0 0 0 1.5px rgba(255,255,255,0.85);
+}
+
+.bolge-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.bolge-mini-kart {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-light);
+    border-top: 3px solid var(--brand-primary);
+    border-radius: var(--radius-md);
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.bolge-mini-kart:hover {
+    box-shadow: var(--shadow-md);
+}
+
+.bolge-mini-kart.selected {
+    background-color: var(--status-info-bg);
+}
+
+.bolge-mini-ad {
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--text-primary);
+}
+
+.bolge-mini-havza {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    margin-bottom: 0.45rem;
+}
+
+.bolge-mini-val {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--brand-primary);
+}
+
+.bolge-mini-meta {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-secondary);
 }
 
 /* Harita Sayfasi */

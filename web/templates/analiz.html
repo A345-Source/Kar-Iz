@@ -1,27 +1,43 @@
 {% extends "base.html" %}
-{% block title %}KarİZ — Zaman Serisi Analizi{% endblock %}
+{% block title %}KarİZ — 7 Bölge Zaman Serisi Analizi{% endblock %}
 
 {% block content %}
 <section class="page-hero">
     <div class="container">
-        <div class="page-badge">ZAMAN SERİSİ ANALİZİ · 2019–2026 SENTİNEL-2</div>
-        <h1 class="page-title">Yukarı Fırat (Karasu) Kar Örtüsü Zaman Serisi</h1>
+        <div class="page-badge">ZAMAN SERİSİ ANALİZİ · 7 COĞRAFİ BÖLGE · 2019–2026 SENTİNEL-2</div>
+        <h1 class="page-title">7 Bölge Kar Örtüsü Zaman Serisi</h1>
         <p class="page-subtitle">
-            2019'dan bugüne kadar ESA Sentinel-2 L2A görüntülerinden elde edilen aylık kar alanı değişimi ve mevsimsel profil.
+            2019'dan bugüne kadar Türkiye'nin 7 coğrafi bölgesindeki temsili havzalarda ESA Sentinel-2 L2A kar alanı değişimi ve mevsimsel profil.
         </p>
     </div>
 </section>
 
 <section class="section">
     <div class="container">
+        <div class="bolge-secici-bar">
+            <label class="control-label">Bölge Seçimi (7 Coğrafi Bölge)</label>
+            <div class="bolge-buttons">
+                <button class="btn-bolge active" data-bolge="tumu">
+                    <span class="bolge-dot" style="background:#0F233C;"></span>
+                    Tümü (7 Bölge Toplam)
+                </button>
+                {% for kod, b in bolgeler.items() %}
+                <button class="btn-bolge" data-bolge="{{ kod }}">
+                    <span class="bolge-dot" style="background:{{ b.renk }};"></span>
+                    {{ b.bolge_adi }} ({{ b.havza_adi.split(' ')[0] }})
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+
         <div class="analiz-stats-row">
             <div class="analiz-stat-kart">
                 <div class="analiz-stat-val" id="ortalamaKar">—</div>
-                <div class="analiz-stat-label">Ort. Aylık Kar Alanı (km²)</div>
+                <div class="analiz-stat-label">Ort. Haftalık Kar Alanı (km²)</div>
             </div>
             <div class="analiz-stat-kart">
                 <div class="analiz-stat-val" id="maxKar">—</div>
-                <div class="analiz-stat-label">En Yüksek Aylık Kar (km²)</div>
+                <div class="analiz-stat-label">En Yüksek Kar Alanı (km²)</div>
             </div>
             <div class="analiz-stat-kart">
                 <div class="analiz-stat-val" id="trendDeger">—</div>
@@ -36,8 +52,8 @@
         <div class="chart-card">
             <div class="chart-header">
                 <div class="chart-title-group">
-                    <h3>2019'dan Bugüne Kadar Aylık Kar Örtüsü ve Doğrusal Eğilim</h3>
-                    <span class="chart-subtitle">Karasu Havzası (22.703,9 km²) · ESA Sentinel-2 NDSI &gt; 0.40</span>
+                    <h3 id="trendBaslik">2019–2026 Kar Örtüsü ve Doğrusal Eğilim</h3>
+                    <span class="chart-subtitle" id="trendAltBaslik">7 Bölge Toplam (154.802 km²) · ESA Sentinel-2 NDSI &gt; 0.40</span>
                 </div>
             </div>
             <div class="chart-wrapper" style="height:360px;">
@@ -50,7 +66,7 @@
                 <div class="chart-header">
                     <div class="chart-title-group">
                         <h3>Yıllık Kış Ortalaması (Oca–Şub–Mar)</h3>
-                        <span class="chart-subtitle">2019'dan bugüne kadar kış kar örtüsü değişkenliği (km²)</span>
+                        <span class="chart-subtitle">Yıllar arası kış kar örtüsü değişkenliği (km²)</span>
                     </div>
                 </div>
                 <div class="chart-wrapper" style="height:260px;">
@@ -62,12 +78,24 @@
                 <div class="chart-header">
                     <div class="chart-title-group">
                         <h3>Mevsimsel Ortalama Profil</h3>
-                        <span class="chart-subtitle">2019'dan bugüne kadar aylık ortalama kar alanı (km²)</span>
+                        <span class="chart-subtitle">2019–2026 aylık ortalama kar alanı (km²)</span>
                     </div>
                 </div>
                 <div class="chart-wrapper" style="height:260px;">
                     <canvas id="mevsimGrafik"></canvas>
                 </div>
+            </div>
+        </div>
+
+        <div class="chart-card" style="margin-top:1.25rem;">
+            <div class="chart-header">
+                <div class="chart-title-group">
+                    <h3>7 Coğrafi Bölge — Kış ve Yıllık Ortalama Kar Oranı (%) Kıyaslaması</h3>
+                    <span class="chart-subtitle">Her bölgenin kendi toplam havza alanına göre karla kaplılık yüzdesi</span>
+                </div>
+            </div>
+            <div class="chart-wrapper" style="height:280px;">
+                <canvas id="bolgeKiyasGrafik"></canvas>
             </div>
         </div>
 
@@ -77,15 +105,14 @@
                 <tr><td>Regresyon Denklemi</td><td class="mono-num" id="regrasyonDenklem">—</td></tr>
                 <tr><td>Yıllık Değişim Eğimi</td><td class="mono-num" id="trend-egim">—</td></tr>
                 <tr><td>R² (Zaman Açıklayıcılığı)</td><td class="mono-num" id="trend-r2">—</td></tr>
-                <tr><td>Not</td><td>Seri kısa dönem değişkenliği gösterir; uzun dönem iklim trendi için 30+ yıl gerekir.</td></tr>
+                <tr><td>Not</td><td>2019–2026 serisi kısa dönem değişkenliği gösterir; uzun dönem iklim trendi için 30+ yıl gerekir.</td></tr>
             </table>
         </div>
 
-        <!-- Zaman Serisi Veri Tablosu -->
-        <div class="tablo-karti" style="margin-top:2rem;">
-            <h3 style="font-size:1.05rem; margin-bottom:0.75rem;">Zaman Serisi Veri Tablosu</h3>
-            <div class="tablo-wrapper">
-                <table id="zamanSerisiTablosu">
+        <div class="chart-card" style="margin-top:1.5rem;">
+            <h3 style="font-size:1.05rem; margin-bottom:0.75rem;">Zaman Serisi Veri Tablosu (Son 50 Hafta)</h3>
+            <div class="table-scroll" style="max-height:360px;">
+                <table class="trend-tablo" id="zamanSerisiTablosu">
                     <thead>
                         <tr>
                             <th>Tarih</th>
@@ -94,9 +121,7 @@
                             <th>Kar Alanı (km²)</th>
                         </tr>
                     </thead>
-                    <tbody id="zamanSerisiTablosuBody">
-                        <!-- JavaScript ile doldurulacak -->
-                    </tbody>
+                    <tbody id="zamanSerisiTablosuBody"></tbody>
                 </table>
             </div>
         </div>
@@ -106,19 +131,36 @@
 
 {% block scripts %}
 <script>
-let trendChart = null, kisChart = null, mevsimChart = null;
+const BOLGELER_META = {{ bolgeler | tojson }};
+let secilenBolge = 'tumu';
+let trendChart = null, kisChart = null, mevsimChart = null, bolgeKiyasChart = null;
 
 document.addEventListener('DOMContentLoaded', function() {
-    fetch('/api/zaman-serisi')
+    document.querySelectorAll('.btn-bolge').forEach(btn => {
+        btn.addEventListener('click', function() {
+            secilenBolge = this.dataset.bolge;
+            document.querySelectorAll('.btn-bolge').forEach(b => b.classList.toggle('active', b.dataset.bolge === secilenBolge));
+            veriYukle();
+        });
+    });
+    veriYukle();
+});
+
+function veriYukle() {
+    fetch(`/api/zaman-serisi?bolge=${encodeURIComponent(secilenBolge)}`)
         .then(r => r.json())
         .then(veri => {
             if (!veri || !veri.kar_alani) return;
+            document.getElementById('trendBaslik').textContent = `${veri.bolge_baslik} — 2019–2026 Kar Örtüsü ve Eğilim`;
+            document.getElementById('trendAltBaslik').textContent = `Alan: ${Math.round(veri.alan_km2).toLocaleString('tr-TR')} km² · ESA Sentinel-2 NDSI > 0.40`;
             istatistikleriHesapla(veri);
             trendGrafikCiz(veri);
             kisGrafikCiz(veri);
             mevsimGrafikCiz(veri);
+            if (veri.bolge_karsilastirma) bolgeKiyasGrafikCiz(veri.bolge_karsilastirma);
+            tabloyuDoldur(veri);
         });
-});
+}
 
 function istatistikleriHesapla(veri) {
     const ortalama = veri.kar_alani.reduce((s, v) => s + v, 0) / veri.kar_alani.length;
@@ -141,38 +183,29 @@ function trendGrafikCiz(veri) {
     const y = veri.kar_alani;
     const xOrt = x.reduce((s, v) => s + v, 0) / n;
     const yOrt = y.reduce((s, v) => s + v, 0) / n;
-    const egim = x.reduce((s, xi, i) => s + (xi - xOrt) * (y[i] - yOrt), 0) / x.reduce((s, xi) => s + (xi - xOrt) ** 2, 0);
+    const payda = x.reduce((s, xi) => s + (xi - xOrt) ** 2, 0) || 1;
+    const egim = x.reduce((s, xi, i) => s + (xi - xOrt) * (y[i] - yOrt), 0) / payda;
     const kesme = yOrt - egim * xOrt;
     const trendVeri = x.map(xi => egim * xi + kesme);
 
-    const yillikEgim = Math.round(egim * 12);
+    const yillikEgim = Math.round(egim * 52);
     const ssRes = y.reduce((s, yi, i) => s + (yi - trendVeri[i]) ** 2, 0);
-    const ssTot = y.reduce((s, yi) => s + (yi - yOrt) ** 2, 0);
+    const ssTot = y.reduce((s, yi) => s + (yi - yOrt) ** 2, 0) || 1;
     const r2 = 1 - ssRes / ssTot;
 
     document.getElementById('trendDeger').textContent = `${yillikEgim > 0 ? '+' : ''}${yillikEgim.toLocaleString('tr-TR')} km²/yıl`;
     document.getElementById('trend-egim').textContent = `${yillikEgim > 0 ? '+' : ''}${yillikEgim.toLocaleString('tr-TR')} km²/yıl`;
     document.getElementById('trend-r2').textContent = r2.toFixed(4);
-    document.getElementById('regrasyonDenklem').textContent = `KarAlani = ${Math.round(egim)} * ay + ${Math.round(kesme)}`;
+    document.getElementById('regrasyonDenklem').textContent = `KarAlani = ${egim.toFixed(1)} * hafta + ${Math.round(kesme)}`;
 
+    const renk = secilenBolge === 'tumu' ? '#1B4965' : (BOLGELER_META[secilenBolge]?.renk || '#1B4965');
     trendChart = new Chart(ctx, {
         type: 'line',
         data: {
             labels: veri.tarihler,
             datasets: [
-                {
-                    label: 'Sentinel-2 Kar Alanı (km²)',
-                    data: y,
-                    borderColor: '#1B4965',
-                    backgroundColor: 'rgba(27, 73, 101, 0.1)',
-                    borderWidth: 2, pointRadius: 1.5, fill: true, tension: 0.2
-                },
-                {
-                    label: 'Doğrusal Eğilim',
-                    data: trendVeri,
-                    borderColor: '#B45309',
-                    borderWidth: 2, borderDash: [6, 4], pointRadius: 0, fill: false
-                }
+                { label: 'Sentinel-2 Kar Alanı (km²)', data: y, borderColor: renk, backgroundColor: 'rgba(27, 73, 101, 0.1)', borderWidth: 2, pointRadius: 1, fill: true, tension: 0.2 },
+                { label: 'Doğrusal Eğilim', data: trendVeri, borderColor: '#B45309', borderWidth: 2, borderDash: [6, 4], pointRadius: 0, fill: false }
             ]
         },
         options: {
@@ -202,16 +235,12 @@ function kisGrafikCiz(veri) {
 
     kisChart = new Chart(ctx, {
         type: 'bar',
-        data: {
-            labels: yillar,
-            datasets: [{ label: 'Kış Ortalaması (km²)', data: kisOrt, backgroundColor: '#2C6E91', borderRadius: 4 }]
-        },
+        data: { labels: yillar, datasets: [{ label: 'Kış Ortalaması (km²)', data: kisOrt, backgroundColor: '#2C6E91', borderRadius: 4 }] },
         options: {
-            responsive: true, maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
+            responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
             scales: {
                 x: { ticks: { color: '#64748B' }, grid: { display: false } },
-                y: { ticks: { color: '#64748B', callback: v => (v/1000).toFixed(0) + 'k' }, grid: { color: '#EEF2F6' } }
+                y: { ticks: { color: '#64748B', callback: v => v >= 1000 ? (v/1000).toFixed(0) + 'k' : v }, grid: { color: '#EEF2F6' } }
             }
         }
     });
@@ -231,35 +260,54 @@ function mevsimGrafikCiz(veri) {
 
     mevsimChart = new Chart(ctx, {
         type: 'bar',
-        data: {
-            labels: ayAdlari,
-            datasets: [{ label: 'Aylık Ort. (km²)', data: ayOrt, backgroundColor: '#157F73', borderRadius: 4 }]
-        },
+        data: { labels: ayAdlari, datasets: [{ label: 'Aylık Ort. (km²)', data: ayOrt, backgroundColor: '#157F73', borderRadius: 4 }] },
         options: {
-            responsive: true, maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
+            responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
             scales: {
                 x: { ticks: { color: '#64748B' }, grid: { display: false } },
-                y: { ticks: { color: '#64748B', callback: v => (v/1000).toFixed(0) + 'k' }, grid: { color: '#EEF2F6' } }
+                y: { ticks: { color: '#64748B', callback: v => v >= 1000 ? (v/1000).toFixed(0) + 'k' : v }, grid: { color: '#EEF2F6' } }
             }
         }
     });
+}
 
-    // Zaman serisi tablosunu doldur
+function bolgeKiyasGrafikCiz(liste) {
+    const ctx = document.getElementById('bolgeKiyasGrafik').getContext('2d');
+    if (bolgeKiyasChart) bolgeKiyasChart.destroy();
+
+    bolgeKiyasChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: liste.map(x => x.bolge_adi),
+            datasets: [
+                { label: 'Kış Ort. Kar Oranı (%)', data: liste.map(x => x.kis_kar_orani), backgroundColor: '#1B4965', borderRadius: 4 },
+                { label: 'Yıllık Ort. Kar Oranı (%)', data: liste.map(x => x.ort_kar_orani), backgroundColor: '#94A3B8', borderRadius: 4 }
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: {
+                x: { ticks: { color: '#122031' }, grid: { display: false } },
+                y: { ticks: { color: '#64748B', callback: v => '%' + v }, grid: { color: '#EEF2F6' } }
+            }
+        }
+    });
+}
+
+function tabloyuDoldur(veri) {
     const tbody = document.getElementById('zamanSerisiTablosuBody');
-    if (tbody && veri.tarihler) {
-        tbody.innerHTML = '';
-        veri.tarihler.forEach((tarih, i) => {
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td>${tarih}</td>
-                <td>${veri.yillar[i]}</td>
-                <td>${veri.aylar[i]}</td>
-                <td>${Math.round(veri.kar_alani[i]).toLocaleString('tr-TR')}</td>
-            `;
-            tbody.appendChild(tr);
-        });
+    if (!tbody || !veri.tarihler) return;
+    const bas = Math.max(0, veri.tarihler.length - 50);
+    const satirlar = [];
+    for (let i = veri.tarihler.length - 1; i >= bas; i--) {
+        satirlar.push(`<tr>
+            <td class="mono-num">${veri.tarihler[i]}</td>
+            <td class="mono-num">${veri.yillar[i]}</td>
+            <td class="mono-num">${veri.aylar[i]}</td>
+            <td class="mono-num">${Math.round(veri.kar_alani[i]).toLocaleString('tr-TR')}</td>
+        </tr>`);
     }
+    tbody.innerHTML = satirlar.join('');
 }
 </script>
 {% endblock %}

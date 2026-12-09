@@ -1,13 +1,13 @@
 {% extends "base.html" %}
-{% block title %}KarİZ — SPI Kuraklık ve Yağış Anomalisi İzleme{% endblock %}
+{% block title %}KarİZ — 7 Bölge SPI Kuraklık ve Yağış Anomalisi İzleme{% endblock %}
 
 {% block content %}
 <section class="page-hero">
     <div class="container">
-        <div class="page-badge page-badge-warn">METEOROLOJİK KURAKLIK İNDEKSİ · NASA POWER (2015–2024)</div>
-        <h1 class="page-title">Standartlaştırılmış Yağış İndeksi (SPI) İzleme Paneli</h1>
+        <div class="page-badge page-badge-warn">METEOROLOJİK KURAKLIK İNDEKSİ · 7 COĞRAFİ BÖLGE · NASA POWER (2015–2026)</div>
+        <h1 class="page-title">7 Bölge Standartlaştırılmış Yağış İndeksi (SPI) İzleme</h1>
         <p class="page-subtitle">
-            McKee et al. (1993) yöntemiyle NASA POWER 2015–2024 aylık yağış verilerinden hesaplanan SPI-3, SPI-6 ve SPI-12 göstergeleri.
+            McKee et al. (1993) yöntemiyle NASA POWER 2015–2026 aylık yağış verilerinden 7 coğrafi bölge için hesaplanan SPI-3, SPI-6 ve SPI-12 göstergeleri.
         </p>
     </div>
 </section>
@@ -28,11 +28,12 @@
         </div>
 
         <div class="havza-secici-row">
-            <label class="control-label">Havza Seçimi (NASA POWER 2015–2024)</label>
-            <div class="havza-secici-buttons">
+            <label class="control-label">Bölge Seçimi (NASA POWER 2015–2026)</label>
+            <div class="bolge-buttons">
                 {% for kod, bilgi in havzalar.items() %}
-                <button class="btn-havza {% if kod == 'Firat' %}active{% endif %}" data-kod="{{ kod }}">
-                    {{ bilgi.isim.split(' ')[0] }}
+                <button class="btn-bolge btn-havza {% if kod == 'dogu_anadolu' %}active{% endif %}" data-kod="{{ kod }}">
+                    <span class="bolge-dot" style="background:{{ bilgi.renk }};"></span>
+                    {{ bilgi.bolge_adi }} ({{ bilgi.havza_adi.split(' ')[0] }})
                 </button>
                 {% endfor %}
             </div>
@@ -41,7 +42,7 @@
         <div class="uyari-layout">
             <div class="gosterge-panel">
                 <div class="gauge-kart">
-                    <h3 id="gaugeHavzaIsim">Fırat Havzası</h3>
+                    <h3 id="gaugeHavzaIsim">Doğu Anadolu — Yukarı Fırat</h3>
                     <div class="gauge-container">
                         <canvas id="gaugeCanvas" width="280" height="160"></canvas>
                         <div class="gauge-deger-overlay">
@@ -53,7 +54,7 @@
                 </div>
 
                 <div class="spi-detay-kart">
-                    <h4 style="margin-bottom:0.6rem;">Güncel SPI Değerleri (Aralık 2024)</h4>
+                    <h4 style="margin-bottom:0.6rem;" id="sonDonemBaslik">Güncel SPI Değerleri</h4>
                     <table class="spi-tablo">
                         <thead><tr><th>Ölçek</th><th>Değer</th><th>Durum</th></tr></thead>
                         <tbody>
@@ -83,7 +84,7 @@
                 <div class="chart-card">
                     <div class="chart-header">
                         <div class="chart-title-group">
-                            <h3 id="spiGrafikBaslik">Fırat Havzası — SPI Zaman Serisi (2015–2024)</h3>
+                            <h3 id="spiGrafikBaslik">Doğu Anadolu — SPI Zaman Serisi (2015–2026)</h3>
                             <span class="chart-subtitle">NASA POWER aylık yağış verisinden Gamma dağılımıyla hesaplanmıştır</span>
                         </div>
                         <div class="chart-controls">
@@ -100,8 +101,8 @@
                 <div class="chart-card">
                     <div class="chart-header">
                         <div class="chart-title-group">
-                            <h3>8 Havza — Güncel SPI-3 Karşılaştırması</h3>
-                            <span class="chart-subtitle">2024 yıl sonu meteorolojik nem/kuraklık durumu</span>
+                            <h3>7 Coğrafi Bölge — Güncel SPI-3 Karşılaştırması</h3>
+                            <span class="chart-subtitle">Son dönem meteorolojik nem/kuraklık durumu</span>
                         </div>
                     </div>
                     <div class="chart-wrapper" style="height:260px;">
@@ -116,7 +117,8 @@
 
 {% block scripts %}
 <script>
-let secilenHavza = 'Firat';
+const BOLGELER_META = {{ havzalar | tojson }};
+let secilenHavza = 'dogu_anadolu';
 let spiChart = null, tumHavzalarChart = null, aktifSpi = 'SPI_3', tumKuraklikDurumu = {}, spiVerisi = null;
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -148,12 +150,13 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 function havzaGuncelle(havza) {
-    const isim = tumKuraklikDurumu[havza]?.isim || havza;
+    const isim = tumKuraklikDurumu[havza]?.isim || BOLGELER_META[havza]?.isim || havza;
     document.getElementById('gaugeHavzaIsim').textContent = isim;
-    document.getElementById('spiGrafikBaslik').textContent = `${isim} — SPI Zaman Serisi (2015–2024)`;
+    document.getElementById('spiGrafikBaslik').textContent = `${isim} — SPI Zaman Serisi (2015–2026)`;
 
     if (tumKuraklikDurumu[havza]) {
         const d = tumKuraklikDurumu[havza];
+        document.getElementById('sonDonemBaslik').textContent = `Güncel SPI Değerleri (${d.yil}-${String(d.ay).padStart(2,'0')})`;
         gaugeGuncelle(d.SPI_3, spiEtiketBul(d.SPI_3), spiRenkBul(d.SPI_3));
         document.getElementById('spi3Deger').textContent = d.SPI_3.toFixed(3);
         document.getElementById('spi6Deger').textContent = d.SPI_6.toFixed(3);
@@ -205,13 +208,14 @@ function tumHavzalarGrafigiCiz(durum) {
     if (!durum) return;
     const ctx = document.getElementById('tumHavzalarGrafik').getContext('2d');
     if (tumHavzalarChart) tumHavzalarChart.destroy();
-    const havzaAdlari = Object.values(durum).map(d => d.isim.split(' ')[0]);
-    const spi3Degerleri = Object.values(durum).map(d => d.SPI_3);
+    const kodlar = Object.keys(BOLGELER_META).filter(k => durum[k]);
+    const etiketler = kodlar.map(k => BOLGELER_META[k]?.bolge_adi || durum[k].isim);
+    const spi3Degerleri = kodlar.map(k => durum[k].SPI_3);
 
     tumHavzalarChart = new Chart(ctx, {
         type: 'bar',
         data: {
-            labels: havzaAdlari,
+            labels: etiketler,
             datasets: [{ label: 'SPI-3', data: spi3Degerleri, backgroundColor: spi3Degerleri.map(spiRenkBul), borderRadius: 4 }]
         },
         options: {

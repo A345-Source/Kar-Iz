@@ -1,13 +1,13 @@
 {% extends "base.html" %}
-{% block title %}KarİZ — 7 Günlük Akış Tahmini (Model A vs Model B){% endblock %}
+{% block title %}KarİZ — 7 Bölge 7 Günlük Akış Tahmini{% endblock %}
 
 {% block content %}
 <section class="page-hero">
     <div class="container">
-        <div class="page-badge">7 GÜNLÜK AKIŞ TAHMİN ARACI · YUKARI FIRAT (KARASU)</div>
+        <div class="page-badge">7 GÜNLÜK AKIŞ TAHMİN ARACI · 7 COĞRAFİ BÖLGE</div>
         <h1 class="page-title">Karşılaştırmalı Su Akışı Tahmin Paneli</h1>
         <p class="page-subtitle">
-            Yukarı Fırat (Karasu) Havzası üzerinde gerçek 2019–2022 verileriyle eğitilmiş Model A (kar verisiz)
+            Seçtiğiniz coğrafi bölge havzasında gerçek 2019–2022 verileriyle eğitilmiş Model A (kar verisiz)
             ve Model B (Sentinel-2 NDSI kar verili) modellerinin 7 gün sonrası (Q_t+7) tahmin karşılaştırması.
         </p>
     </div>
@@ -15,23 +15,35 @@
 
 <section class="section">
     <div class="container">
+        <div class="bolge-secici-bar">
+            <label class="control-label">Bölge / Havza Seçimi (7 Coğrafi Bölge)</label>
+            <div class="bolge-buttons" id="tahminBolgeButtons">
+                {% for kod, b in bolgeler.items() %}
+                <button class="btn-bolge {% if kod == 'dogu_anadolu' %}active{% endif %}" data-bolge="{{ kod }}">
+                    <span class="bolge-dot" style="background:{{ b.renk }};"></span>
+                    {{ b.bolge_adi }} ({{ b.havza_adi.split(' ')[0] }})
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+
         <div class="tahmin-layout">
             <div class="tahmin-form-kart">
-                <h3 class="form-baslik">Girdi Parametreleri (Yukarı Fırat / Karasu)</h3>
+                <h3 class="form-baslik" id="formBaslik">Girdi Parametreleri (Doğu Anadolu — Yukarı Fırat)</h3>
 
                 <div class="form-divider">Geçmiş Akış Gözlemleri (m³/s)</div>
                 <div class="form-group">
                     <label class="form-label" for="akisT">Mevcut Haftalık Akış Q(t) (m³/s)</label>
-                    <input type="number" class="form-input" id="akisT" value="95" step="1" min="0" max="1000">
+                    <input type="number" class="form-input" id="akisT" value="95" step="1" min="0" max="5000">
                 </div>
                 <div class="form-row">
                     <div class="form-group">
                         <label class="form-label" for="akisLag1">1 Hafta Önce Q(t-1)</label>
-                        <input type="number" class="form-input" id="akisLag1" value="82" step="1" min="0" max="1000">
+                        <input type="number" class="form-input" id="akisLag1" value="82" step="1" min="0" max="5000">
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="akisLag2">2 Hafta Önce Q(t-2)</label>
-                        <input type="number" class="form-input" id="akisLag2" value="70" step="1" min="0" max="1000">
+                        <input type="number" class="form-input" id="akisLag2" value="70" step="1" min="0" max="5000">
                     </div>
                 </div>
 
@@ -39,29 +51,29 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label class="form-label" for="sicaklikInput">Haftalık Ort. Sıcaklık (°C)</label>
-                        <input type="number" class="form-input" id="sicaklikInput" value="6.5" step="0.5" min="-25" max="35">
+                        <input type="number" class="form-input" id="sicaklikInput" value="6.5" step="0.5" min="-25" max="45">
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="yagisInput">Haftalık Yağış (mm)</label>
-                        <input type="number" class="form-input" id="yagisInput" value="18" step="1" min="0" max="300">
+                        <input type="number" class="form-input" id="yagisInput" value="18" step="1" min="0" max="500">
                     </div>
                 </div>
 
                 <div class="form-divider">Sentinel-2 NDSI Kar Örtüsü (Model B İlave Girdisi)</div>
                 <div class="form-group">
                     <label class="form-label" for="karAlani">
-                        Kar Örtüsü Alanı SCA (km²) <span class="form-hint">Maks: 22.704 km²</span>
+                        Kar Örtüsü Alanı SCA (km²) <span class="form-hint" id="karMaksHint">Maks: 22.704 km²</span>
                     </label>
-                    <input type="number" class="form-input" id="karAlani" value="13500" min="0" max="22704">
+                    <input type="number" class="form-input" id="karAlani" value="13500" min="0" max="35000">
                     <div class="slider-row">
                         <span>0</span>
-                        <input type="range" class="form-range" id="karSlider" min="0" max="22704" value="13500" step="250">
-                        <span>22.704 km²</span>
+                        <input type="range" class="form-range" id="karSlider" min="0" max="22704" value="13500" step="100">
+                        <span id="karSliderMaks">22.704 km²</span>
                     </div>
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="karDegisim">7 Günlük Kar Alanı Değişimi ΔSCA (km²)</label>
-                    <input type="number" class="form-input" id="karDegisim" value="-1500" step="100" min="-15000" max="15000">
+                    <input type="number" class="form-input" id="karDegisim" value="-1500" step="100" min="-25000" max="25000">
                 </div>
 
                 <button class="btn btn-primary btn-full" id="tahminBtn" onclick="tahminYap()">7 Günlük Tahmin Hesapla</button>
@@ -70,7 +82,7 @@
             <div class="tahmin-sonuc-panel">
                 <div class="sonuc-kart" id="sonucKart">
                     <div class="sonuc-bekleniyor" id="sonucBekleniyor">
-                        <p>Parametreleri girerek Model A ve Model B karşılaştırmalı 7 günlük akış tahminini hesaplayın.</p>
+                        <p>Bölge seçip parametreleri girerek Model A ve Model B karşılaştırmalı 7 günlük akış tahminini hesaplayın.</p>
                     </div>
                     <div class="sonuc-gosterim hidden" id="sonucGosterim">
                         <div class="card-kicker">Model B (Sentinel-2 Kar Verili) 7 Gün Sonrası Tahmini</div>
@@ -94,7 +106,7 @@
                             </div>
                             <div>
                                 <span class="detay-label">Havza / Kesit</span>
-                                <span class="detay-deger">Karasu (Kemah)</span>
+                                <span class="detay-deger" id="sonucHavzaKesit">—</span>
                             </div>
                         </div>
                     </div>
@@ -114,14 +126,14 @@
                 </div>
 
                 <div class="model-bilgi-kart">
-                    <h4>Model Özeti ve Sınırlılık</h4>
+                    <h4 id="modelOzetBaslik">Bölgesel Model Özeti</h4>
                     <div class="model-bilgi-grid">
                         <div><span class="bilgi-label">Algoritma</span><span class="bilgi-deger">XGBoost</span></div>
-                        <div><span class="bilgi-label">Eğitim Dönemi</span><span class="bilgi-deger">2019–2022</span></div>
-                        <div><span class="bilgi-label">Test Dönemi</span><span class="bilgi-deger">2023–2024</span></div>
-                        <div><span class="bilgi-label">Model A MAE</span><span class="bilgi-deger">15.80 m³/s</span></div>
-                        <div><span class="bilgi-label">Model B MAE</span><span class="bilgi-deger">15.45 m³/s</span></div>
-                        <div><span class="bilgi-label">Model B NSE</span><span class="bilgi-deger">0.886</span></div>
+                        <div><span class="bilgi-label">Eğitim / Test</span><span class="bilgi-deger">19–22 / 23–26</span></div>
+                        <div><span class="bilgi-label">S2–ERA5 r</span><span class="bilgi-deger" id="bilgiCorr">—</span></div>
+                        <div><span class="bilgi-label">Model A MAE</span><span class="bilgi-deger" id="bilgiMaeA">—</span></div>
+                        <div><span class="bilgi-label">Model B MAE</span><span class="bilgi-deger" id="bilgiMaeB">—</span></div>
+                        <div><span class="bilgi-label">Model B NSE</span><span class="bilgi-deger" id="bilgiNseB">—</span></div>
                     </div>
                 </div>
             </div>
@@ -132,15 +144,66 @@
 
 {% block scripts %}
 <script>
+const BOLGELER_META = {{ bolgeler | tojson }};
+const BOLGE_OZETLERI = {{ bolge_ozetleri | tojson }};
+let secilenBolge = 'dogu_anadolu';
 let tahminGecmisi = [];
 let gecmisChart = null;
 
-document.getElementById('karSlider').addEventListener('input', function() {
-    document.getElementById('karAlani').value = this.value;
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('#tahminBolgeButtons .btn-bolge').forEach(btn => {
+        btn.addEventListener('click', function() {
+            bolgeSec(this.dataset.bolge);
+        });
+    });
+
+    document.getElementById('karSlider').addEventListener('input', function() {
+        document.getElementById('karAlani').value = this.value;
+    });
+    document.getElementById('karAlani').addEventListener('input', function() {
+        document.getElementById('karSlider').value = this.value;
+    });
+
+    bolgeSec('dogu_anadolu');
 });
-document.getElementById('karAlani').addEventListener('input', function() {
-    document.getElementById('karSlider').value = this.value;
-});
+
+function bolgeSec(kod) {
+    secilenBolge = kod;
+    document.querySelectorAll('#tahminBolgeButtons .btn-bolge').forEach(b => {
+        b.classList.toggle('active', b.dataset.bolge === kod);
+    });
+
+    const meta = BOLGELER_META[kod];
+    const ozet = BOLGE_OZETLERI[kod];
+    if (meta) {
+        document.getElementById('formBaslik').textContent = `Girdi Parametreleri (${meta.isim})`;
+        const maks = Math.round(meta.alan_km2);
+        document.getElementById('karMaksHint').textContent = `Maks: ${maks.toLocaleString('tr-TR')} km²`;
+        document.getElementById('karSliderMaks').textContent = `${maks.toLocaleString('tr-TR')} km²`;
+        document.getElementById('karAlani').max = maks;
+        document.getElementById('karSlider').max = maks;
+    }
+
+    if (ozet) {
+        const g = ozet.varsayilan_girdiler || {};
+        if (g.akis_t !== undefined) document.getElementById('akisT').value = g.akis_t;
+        if (g.akis_lag1 !== undefined) document.getElementById('akisLag1').value = g.akis_lag1;
+        if (g.akis_lag2 !== undefined) document.getElementById('akisLag2').value = g.akis_lag2;
+        if (g.sicaklik !== undefined) document.getElementById('sicaklikInput').value = g.sicaklik;
+        if (g.yagis !== undefined) document.getElementById('yagisInput').value = g.yagis;
+        if (g.kar_alani !== undefined) {
+            document.getElementById('karAlani').value = g.kar_alani;
+            document.getElementById('karSlider').value = g.kar_alani;
+        }
+        if (g.kar_degisim_7g !== undefined) document.getElementById('karDegisim').value = g.kar_degisim_7g;
+
+        document.getElementById('modelOzetBaslik').textContent = `${meta.bolge_adi} — Model Özeti`;
+        document.getElementById('bilgiCorr').textContent = ozet.veri_kaynaklari?.s2_era5_kar_korelasyonu ?? '—';
+        document.getElementById('bilgiMaeA').textContent = (ozet.model_A_kar_yok?.MAE ?? '—') + ' m³/s';
+        document.getElementById('bilgiMaeB').textContent = (ozet.model_B_kar_var?.MAE ?? '—') + ' m³/s';
+        document.getElementById('bilgiNseB').textContent = ozet.model_B_kar_var?.NSE ?? '—';
+    }
+}
 
 function tahminYap() {
     const btn = document.getElementById('tahminBtn');
@@ -151,6 +214,7 @@ function tahminYap() {
     const yagis = parseFloat(document.getElementById('yagisInput').value);
 
     const veri = {
+        bolge: secilenBolge,
         akis_t: parseFloat(document.getElementById('akisT').value),
         akis_lag1: parseFloat(document.getElementById('akisLag1').value),
         akis_lag2: parseFloat(document.getElementById('akisLag2').value),
@@ -179,9 +243,11 @@ function tahminYap() {
         document.getElementById('sonucYorum').textContent = sonuc.yorum;
         document.getElementById('sonucYorum').style.color = sonuc.renk;
         document.getElementById('haftalikHacim').textContent = `${Math.round(sonuc.haftalik_hacim_m3).toLocaleString('tr-TR')} m³`;
+        document.getElementById('sonucHavzaKesit').textContent = BOLGELER_META[secilenBolge]?.kesit || '—';
 
+        const bolgeAd = BOLGELER_META[secilenBolge]?.bolge_adi || secilenBolge;
         tahminGecmisi.push({
-            label: `Senaryo ${tahminGecmisi.length + 1}`,
+            label: `${bolgeAd.split(' ')[0]} #${tahminGecmisi.length + 1}`,
             a: sonuc.tahmin_A_m3s,
             b: sonuc.tahmin_B_m3s
         });

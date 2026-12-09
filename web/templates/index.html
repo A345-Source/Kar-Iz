@@ -1,45 +1,64 @@
 {% extends "base.html" %}
-{% block title %}KarİZ — Uydu Tabanlı Kar Örtüsü ve Akış Araştırması{% endblock %}
+{% block title %}KarİZ — 7 Bölge Uydu Tabanlı Kar Örtüsü ve Akış Araştırması{% endblock %}
 
 {% block content %}
 <section class="hero">
     <div class="container">
         <div class="hero-grid">
             <div>
-                <div class="hero-kicker">TÜBİTAK 2204-A COĞRAFYA ARAŞTIRMA PROJESİ</div>
+                <div class="hero-kicker">TÜBİTAK 2204-A COĞRAFYA ARAŞTIRMA PROJESİ · 7 COĞRAFİ BÖLGE</div>
                 <h1 class="hero-title">Uydu Tabanlı Kar Örtüsü Analizi ve Akış Riski Araştırması</h1>
                 <p class="hero-desc">
-                    Yukarı Fırat (Karasu) Havzası'nda (22.704 km²) <strong>ESA Sentinel-2 L2A</strong> uydu görüntülerinden
-                    hesaplanan NDSI kar örtüsü bilgisinin, <strong>ECMWF ERA5-Land</strong> meteorolojik verileriyle
-                    birleştirildiğinde 7 günlük akarsu akışı tahmin hatasını ne ölçüde azalttığını sınayan bilimsel prototip.
+                    Türkiye'nin 7 coğrafi bölgesinden seçilen 7 temsili HydroSHEDS Level-6 havzasında (toplam {{ "{:,}".format(istatistikler.havza_alani).replace(',', '.') }} km²)
+                    <strong>ESA Sentinel-2 L2A</strong> NDSI kar örtüsü bilgisinin, <strong>ECMWF ERA5-Land</strong> meteoroloji verileriyle
+                    birleştirildiğinde 7 günlük akarsu akışı tahmin hatasını bölge bazında ne ölçüde iyileştirdiğini sınayan bilimsel prototip.
                 </p>
                 <div class="hero-buttons">
-                    <a href="/bilimsel-deney" class="btn btn-primary">Model A / B Deney Sonuçları</a>
-                    <a href="/harita" class="btn btn-secondary">NDSI Kar Haritasını İncele</a>
+                    <a href="/harita" class="btn btn-primary">7 Bölge NDSI Haritasını İncele</a>
+                    <a href="/bilimsel-deney" class="btn btn-secondary">Model A / B Deney Sonuçları</a>
                 </div>
             </div>
 
             <div class="hero-summary-box">
-                <div class="hero-summary-title">Doğrulanmış Araştırma Özeti (2019–2024)</div>
+                <div class="hero-summary-title">7 Bölge Doğrulanmış Araştırma Özeti (2019–2026)</div>
                 <div class="hero-stats">
                     <div>
                         <div class="hero-stat-val">{{ "{:,}".format(istatistikler.goruntu_sayisi).replace(',', '.') }}</div>
-                        <div class="hero-stat-label">İşlenen Sentinel-2 Görüntüsü</div>
+                        <div class="hero-stat-label">İşlenen Sentinel-2 Sahnesi</div>
                     </div>
                     <div>
                         <div class="hero-stat-val">r = {{ "%.3f"|format(istatistikler.s2_era5_r) }}</div>
-                        <div class="hero-stat-label">Sentinel-2 vs ERA5 Kar Korelasyonu</div>
+                        <div class="hero-stat-label">Ort. Sentinel-2 vs ERA5 Uyumu</div>
                     </div>
                     <div>
                         <div class="hero-stat-val">NSE {{ "%.3f"|format(istatistikler.ridge_nse) }}</div>
-                        <div class="hero-stat-label">Ridge Model B (2023–24 Test)</div>
+                        <div class="hero-stat-label">Ort. Ridge Model B (Test)</div>
                     </div>
                     <div>
                         <div class="hero-stat-val">{{ "{:,}".format(istatistikler.havza_alani).replace(',', '.') }} km²</div>
-                        <div class="hero-stat-label">Karasu Havzası (HYBAS 2266)</div>
+                        <div class="hero-stat-label">7 Bölge Toplam Havza Alanı</div>
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Türkiye'nin 7 Coğrafi Bölgesi (Temsili Havzalar)</h2>
+            <p class="section-subtitle">Her coğrafi bölgeden WWF HydroSHEDS Level-6 havza sınırı ve Copernicus GloFAS v4 akım kesiti seçilmiştir</p>
+        </div>
+        <div class="bolge-mini-grid">
+            {% for kod, b in bolgeler.items() %}
+            <a href="/bilimsel-deney?bolge={{ kod }}" class="bolge-mini-kart" style="text-decoration:none; border-top-color:{{ b.renk }};">
+                <div class="bolge-mini-ad">{{ b.bolge_adi }}</div>
+                <div class="bolge-mini-havza">{{ b.havza_adi }} · {{ b.kesit }}</div>
+                <div class="bolge-mini-val">{{ "{:,.0f}".format(b.alan_km2).replace(',', '.') }} km²</div>
+                <div class="bolge-mini-meta">{{ b.il }} · HYBAS {{ b.hybas_id }}</div>
+            </a>
+            {% endfor %}
         </div>
     </div>
 </section>
@@ -54,25 +73,25 @@
         <div class="cards-grid">
             <a href="/bilimsel-deney" class="card card-link">
                 <div class="card-kicker">Modül 01 · Deneysel Karşılaştırma</div>
-                <h3 class="card-title">Model A (Kar Yok) vs Model B (Kar Var)</h3>
+                <h3 class="card-title">7 Bölge Model A vs Model B</h3>
                 <p class="card-text">
-                    2019–2022 döneminde eğitilen ve 2023–2024 bağımsız test verisinde sınanan 7 günlük akış tahmin modellerinin MAE, RMSE ve NSE karşılaştırması.
+                    2019–2022 eğitim ve 2023–2026 bağımsız test döneminde her 7 bölge için kar verisiz ve Sentinel-2 NDSI kar verili akış tahmin karşılaştırması.
                 </p>
                 <div class="card-meta">
-                    <span class="tag tag-verified">Gerçek Veri (n=315 Hafta)</span>
+                    <span class="tag tag-verified">7 Bölge Gerçek Veri</span>
                     <span class="tag">Ridge & XGBoost</span>
                 </div>
             </a>
 
             <a href="/harita" class="card card-link">
                 <div class="card-kicker">Modül 02 · Uzaktan Algılama</div>
-                <h3 class="card-title">Sentinel-2 NDSI Kar Haritası</h3>
+                <h3 class="card-title">7 Bölge NDSI Kar Haritası</h3>
                 <p class="card-text">
-                    Google Earth Engine üzerinden gerçek zamanlı çağrılan ESA Sentinel-2 B03/B11 NDSI katmanı ve WWF HydroSHEDS Karasu havza sınırı.
+                    Google Earth Engine üzerinden gerçek zamanlı çağrılan ESA Sentinel-2 B03/B11 NDSI katmanı ve 7 HydroSHEDS havza sınırı.
                 </p>
                 <div class="card-meta">
                     <span class="tag tag-verified">Canlı GEE Katmanı</span>
-                    <span class="tag">SCL Bulut Maskeli</span>
+                    <span class="tag">7 Bölge İnteraktif</span>
                 </div>
             </a>
 
@@ -80,23 +99,23 @@
                 <div class="card-kicker">Modül 03 · Hidrometeoroloji</div>
                 <h3 class="card-title">Kar Örtüsü Zaman Serisi</h3>
                 <p class="card-text">
-                    2019–2024 dönemi aylık kar örtüsü alanı değişimi, kış/ilkbahar mevsimsel profili ve yıllık eğilim analizi.
+                    2019–2026 dönemi bölge bazlı ve Türkiye toplamı kar örtüsü alanı değişimi, kış/ilkbahar profili ve karşılaştırma grafikleri.
                 </p>
                 <div class="card-meta">
-                    <span class="tag tag-verified">2019–2024 Sentinel-2</span>
-                    <span class="tag">72 Aylık Kompozit</span>
+                    <span class="tag tag-verified">2019–2026 Sentinel-2</span>
+                    <span class="tag">7 Bölge Kıyas</span>
                 </div>
             </a>
 
             <a href="/uyari" class="card card-link">
                 <div class="card-kicker">Modül 04 · İklim İndeksi</div>
-                <h3 class="card-title">SPI Kuraklık İzleme (2015–2024)</h3>
+                <h3 class="card-title">7 Bölge SPI Kuraklık İzleme</h3>
                 <p class="card-text">
-                    NASA POWER günlük/aylık yağış verilerinden hesaplanan 3, 6 ve 12 aylık Standartlaştırılmış Yağış İndeksi (SPI) değerleri.
+                    NASA POWER 2015–2026 aylık yağış verilerinden 7 bölge için hesaplanan SPI-3, SPI-6 ve SPI-12 kuraklık göstergeleri.
                 </p>
                 <div class="card-meta">
                     <span class="tag tag-verified">NASA POWER API</span>
-                    <span class="tag">8 Havza · 10 Yıl</span>
+                    <span class="tag">7 Bölge · 2015–2026</span>
                 </div>
             </a>
         </div>
@@ -108,11 +127,17 @@
         <div class="chart-card">
             <div class="chart-header">
                 <div class="chart-title-group">
-                    <h3>Yukarı Fırat (Karasu) — Aylık Kar Örtüsü Alanı (2019–2024)</h3>
-                    <span class="chart-subtitle">Kaynak: ESA Sentinel-2 L2A (NDSI > 0.40, SCL bulut maskeli) · Havza Alanı: 22.703,9 km²</span>
+                    <h3 id="anaGrafikBaslik">7 Bölge Toplam — Haftalık Kar Örtüsü Alanı (2019–2026)</h3>
+                    <span class="chart-subtitle" id="anaGrafikAltBaslik">Kaynak: ESA Sentinel-2 L2A (NDSI > 0.40, SCL bulut maskeli) · Toplam Alan: 154.802 km²</span>
                 </div>
                 <div class="chart-controls">
-                    <button class="btn-chip active" data-range="all">Tümü (2019–2024)</button>
+                    <select id="anaBolgeSecim" class="form-select" style="width:auto; padding:0.3rem 0.6rem; font-size:0.84rem;">
+                        <option value="tumu">Tümü (7 Bölge Toplam)</option>
+                        {% for kod, b in bolgeler.items() %}
+                        <option value="{{ kod }}">{{ b.isim }}</option>
+                        {% endfor %}
+                    </select>
+                    <button class="btn-chip active" data-range="all">Tümü (2019–2026)</button>
                     <button class="btn-chip" data-range="3">Son 3 Yıl</button>
                 </div>
             </div>
@@ -127,23 +152,23 @@
     <div class="container">
         <div class="section-header">
             <h2 class="section-title">Araştırma Yöntemi ve Veri Hattı</h2>
-            <p class="section-subtitle">Tekrarlanabilir, kronolojik ve veri sızıntısından arındırılmış iş akışı</p>
+            <p class="section-subtitle">Tekrarlanabilir, kronolojik ve 7 bölgeye ölçeklenmiş iş akışı</p>
         </div>
 
         <div class="timeline">
             <div class="timeline-item">
-                <div class="timeline-step">Adım 01 · Havza Seçimi</div>
+                <div class="timeline-step">Adım 01 · 7 Bölge Havzası</div>
                 <div class="timeline-content">
-                    <h3>Fizibilite ve Sınır Tespiti</h3>
-                    <p>Yukarı Fırat, Yukarı Kızılırmak ve Çoruh havzaları 100 üzerinden puanlandı; WWF HydroSHEDS Level-6 (HYBAS 2266) ile Karasu sınırı çıkarıldı.</p>
-                    <div class="timeline-tags"><span class="tag">HydroSHEDS L6</span><span class="tag">22.704 km²</span></div>
+                    <h3>Coğrafi Temsil ve Sınırlar</h3>
+                    <p>Türkiye'nin 7 coğrafi bölgesinden birer temsili HydroSHEDS Level-6 havzası seçilerek toplam 154.802 km² çalışma alanı tanımlandı.</p>
+                    <div class="timeline-tags"><span class="tag">HydroSHEDS L6</span><span class="tag">7 Bölge</span></div>
                 </div>
             </div>
             <div class="timeline-item">
                 <div class="timeline-step">Adım 02 · Uydu İşleme</div>
                 <div class="timeline-content">
                     <h3>NDSI ve Bulut Maskeleme</h3>
-                    <p>Sentinel-2 B03 (10m) ve B11 (20m) bantları ile NDSI hesaplandı; SCL sınıf 3, 8, 9, 10 maskelenip geçerli piksel oranı kaydedildi.</p>
+                    <p>Her bölge için Sentinel-2 B03 ve B11 bantlarıyla NDSI hesaplandı; SCL sınıf 3, 8, 9, 10 maskelenip geçerli piksel kontrolü yapıldı.</p>
                     <div class="timeline-tags"><span class="tag">NDSI > 0.40</span><span class="tag">SCL Maske</span></div>
                 </div>
             </div>
@@ -151,16 +176,16 @@
                 <div class="timeline-step">Adım 03 · Veri Birleştirme</div>
                 <div class="timeline-content">
                     <h3>Haftalık Hidrometeoroloji</h3>
-                    <p>ECMWF ERA5-Land sıcaklık ve yağışı ile Copernicus CEMS GloFAS v4 nehir akışı aynı 7 günlük pencerelerde birleştirildi.</p>
+                    <p>ECMWF ERA5-Land sıcaklık ve yağışı ile Copernicus CEMS GloFAS v4 nehir akışı her bölgenin çıkış kesitinde 7 günlük pencerelerde eşlendi.</p>
                     <div class="timeline-tags"><span class="tag">ERA5-Land</span><span class="tag">GloFAS v4</span></div>
                 </div>
             </div>
             <div class="timeline-item">
-                <div class="timeline-step">Adım 04 · Deney ve Doğrulama</div>
+                <div class="timeline-step">Adım 04 · Bölgesel Modeller</div>
                 <div class="timeline-content">
                     <h3>Model A vs Model B Testi</h3>
-                    <p>2019–2022 eğitim, 2023–2024 bağımsız test dönemiyle Ridge ve XGBoost modelleri kar verili ve kar verisiz olarak karşılaştırıldı.</p>
-                    <div class="timeline-tags"><span class="tag">Kronolojik Test</span><span class="tag">MAE · RMSE · NSE</span></div>
+                    <p>Her 7 bölge için 2019–2022 eğitim, 2023–2026 test dönemiyle Ridge ve XGBoost modelleri kar verili ve kar verisiz olarak karşılaştırıldı.</p>
+                    <div class="timeline-tags"><span class="tag">7 Bölge Modeli</span><span class="tag">MAE · RMSE · NSE</span></div>
                 </div>
             </div>
         </div>
@@ -172,33 +197,52 @@
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     let tumVeri = null;
-    fetch('/api/zaman-serisi')
-        .then(r => r.json())
-        .then(veri => {
-            tumVeri = veri;
-            anaGrafiginiCiz(veri);
-        });
+    let aktifRange = 'all';
+    const bolgeSecim = document.getElementById('anaBolgeSecim');
+
+    function veriYukle(bolge) {
+        fetch(`/api/zaman-serisi?bolge=${encodeURIComponent(bolge)}`)
+            .then(r => r.json())
+            .then(veri => {
+                tumVeri = veri;
+                document.getElementById('anaGrafikBaslik').textContent = `${veri.bolge_baslik} — Kar Örtüsü Alanı (2019–2026)`;
+                document.getElementById('anaGrafikAltBaslik').textContent = `Kaynak: ESA Sentinel-2 L2A (NDSI > 0.40) · Alan: ${Math.round(veri.alan_km2).toLocaleString('tr-TR')} km²`;
+                filtreVeCiz();
+            });
+    }
+
+    function filtreVeCiz() {
+        if (!tumVeri) return;
+        if (aktifRange === 'all') {
+            anaGrafiginiCiz(tumVeri);
+        } else {
+            const sonYil = tumVeri.yillar?.length ? Math.max(...tumVeri.yillar) : 2026;
+            const sinirYil = sonYil - parseInt(aktifRange) + 1;
+            const filtreli = { tarihler: [], kar_alani: [] };
+            tumVeri.tarihler.forEach((t, i) => {
+                if (parseInt(t.split('-')[0]) >= sinirYil) {
+                    filtreli.tarihler.push(t);
+                    filtreli.kar_alani.push(tumVeri.kar_alani[i]);
+                }
+            });
+            anaGrafiginiCiz(filtreli);
+        }
+    }
+
+    bolgeSecim.addEventListener('change', function() {
+        veriYukle(this.value);
+    });
 
     document.querySelectorAll('.btn-chip[data-range]').forEach(btn => {
         btn.addEventListener('click', function() {
             document.querySelectorAll('.btn-chip[data-range]').forEach(b => b.classList.remove('active'));
             this.classList.add('active');
-            const range = this.dataset.range;
-            if (range === 'all' || !tumVeri) {
-                anaGrafiginiCiz(tumVeri);
-            } else {
-                const sinirYil = 2024 - parseInt(range) + 1;
-                const filtreli = { tarihler: [], kar_alani: [] };
-                tumVeri.tarihler.forEach((t, i) => {
-                    if (parseInt(t.split('-')[0]) >= sinirYil) {
-                        filtreli.tarihler.push(t);
-                        filtreli.kar_alani.push(tumVeri.kar_alani[i]);
-                    }
-                });
-                anaGrafiginiCiz(filtreli);
-            }
+            aktifRange = this.dataset.range;
+            filtreVeCiz();
         });
     });
+
+    veriYukle('tumu');
 });
 
 let anaGrafik = null;
@@ -217,7 +261,7 @@ function anaGrafiginiCiz(veri) {
                 borderColor: '#1B4965',
                 backgroundColor: 'rgba(27, 73, 101, 0.12)',
                 borderWidth: 2,
-                pointRadius: 2,
+                pointRadius: 1.5,
                 pointBackgroundColor: '#1B4965',
                 fill: true,
                 tension: 0.2

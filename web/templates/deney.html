@@ -1,36 +1,75 @@
 {% extends "base.html" %}
-{% block title %}KarİZ — Model A ve Model B Bilimsel Deneyi{% endblock %}
+{% block title %}KarİZ — 7 Bölge Model A ve Model B Bilimsel Deneyi{% endblock %}
 
 {% block content %}
 <section class="page-hero">
     <div class="container">
-        <div class="page-badge">BİLİMSEL DENEY SONUÇLARI · 2019–2024 GERÇEK VERİ</div>
-        <h1 class="page-title">Kar Örtüsü Bilgisinin 7 Günlük Akış Tahminine Katkısı</h1>
+        <div class="page-badge">BİLİMSEL DENEY SONUÇLARI · 7 COĞRAFİ BÖLGE · 2019–2026 GERÇEK VERİ</div>
+        <h1 class="page-title">7 Bölgede Kar Örtüsünün 7 Günlük Akış Tahminine Katkısı</h1>
         <p class="page-subtitle">
-            Yukarı Fırat (Karasu) Havzası'nda kar verisiz (Model A) ve ESA Sentinel-2 NDSI kar verili (Model B)
-            tahmin modellerinin bağımsız 2023–2024 test dönemindeki (n = 105 hafta) karşılaştırmalı performansı.
+            Türkiye'nin 7 coğrafi bölgesinden seçilen 7 havzada kar verisiz (Model A) ve ESA Sentinel-2 NDSI kar verili (Model B)
+            tahmin modellerinin bağımsız 2023–2026 test dönemindeki karşılaştırmalı performansı.
         </p>
     </div>
 </section>
 
 <section class="section">
     <div class="container">
-        <!-- Veri Kaynaklari ve Dogrulama Kutusu -->
+        <!-- 7 Bölge Özet Karşılaştırma Tablosu -->
+        <div class="chart-card" style="margin-bottom:1.5rem;">
+            <div class="chart-header">
+                <div class="chart-title-group">
+                    <h3>7 Coğrafi Bölge — Karşılaştırmalı Deney Özeti (2023–2026 Test)</h3>
+                    <span class="chart-subtitle">Satıra tıklayarak o bölgenin ayrıntılı grafik ve mevsimsel sonuçlarını inceleyebilirsiniz</span>
+                </div>
+            </div>
+            <div class="table-scroll">
+                <table class="trend-tablo">
+                    <thead>
+                        <tr>
+                            <th>Bölge</th>
+                            <th>Havza / Kesit</th>
+                            <th>Alan (km²)</th>
+                            <th>S2–ERA5 r</th>
+                            <th>Ridge A MAE</th>
+                            <th>Ridge B MAE</th>
+                            <th>Ridge B NSE</th>
+                            <th>XGB B NSE</th>
+                        </tr>
+                    </thead>
+                    <tbody id="yediBolgeOzetBody">
+                        <tr><td colspan="8">Yükleniyor...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Bölge Seçici -->
+        <div class="bolge-secici-bar">
+            <label class="control-label">Detaylı İncelenecek Bölge</label>
+            <div class="bolge-buttons" id="deneyBolgeButtons">
+                {% for kod, b in bolgeler.items() %}
+                <button class="btn-bolge {% if kod == 'dogu_anadolu' %}active{% endif %}" data-bolge="{{ kod }}">
+                    <span class="bolge-dot" style="background:{{ b.renk }};"></span>
+                    {{ b.bolge_adi }} ({{ b.havza_adi.split(' ')[0] }})
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+
         <div class="notice-box">
-            <h3 style="font-size:1rem; margin-bottom:0.5rem;">Veri Kaynakları ve Bağımsız Doğrulama</h3>
+            <h3 style="font-size:1rem; margin-bottom:0.5rem;" id="veriKaynakBaslik">Veri Kaynakları ve Bağımsız Doğrulama</h3>
             <p style="font-size:0.9rem; color:#475569; margin-bottom:0.4rem;">
-                <strong>Kar Örtüsü:</strong> ESA Sentinel-2 L2A (NDSI &gt; 0.40, SCL bulut maskeli, Google Earth Engine) &nbsp;|&nbsp;
-                <strong>Meteoroloji:</strong> ECMWF ERA5-Land Günlük Reanaliz &nbsp;|&nbsp;
-                <strong>Havza Sınırı:</strong> WWF HydroSHEDS Level-6 (HYBAS 2266, 22.703,9 km²).
+                <strong>Kar Örtüsü:</strong> ESA Sentinel-2 L2A (NDSI &gt; 0.40, SCL bulut maskeli) &nbsp;|&nbsp;
+                <strong>Meteoroloji:</strong> ECMWF ERA5-Land &nbsp;|&nbsp;
+                <strong>Havza Sınırı:</strong> <span id="seciliHavzaMeta">—</span>
             </p>
             <p style="font-size:0.9rem; color:#475569; margin:0;">
-                <strong>Akış Hedef Verisi:</strong> Copernicus CEMS GloFAS v4 nehir akış reanalizi (Kemah noktası: 39.60°N, 38.90°E).
-                <em>Not: GloFAS küresel hidrolojik model çıktısıdır; DSİ akım gözlem istasyonlarının (AGİ) yerini birebir ölçüm olarak almaz, ancak açık erişimli sürekli zaman serisi sağlar.</em>
+                <strong>Akış Hedef Verisi:</strong> <span id="seciliAkisMeta">—</span>.
                 Sentinel-2 NDSI kar oranı ile ERA5-Land kar örtüsü arasındaki Pearson korelasyonu <strong>r = <span id="s2Era5Corr">—</span></strong> olarak ölçülmüştür.
             </p>
         </div>
 
-        <!-- Metrik Ozet Kartlari -->
         <div class="analiz-stats-row">
             <div class="analiz-stat-kart">
                 <div class="analiz-stat-val" id="metrikMaeRidgeA">—</div>
@@ -54,12 +93,11 @@
             </div>
         </div>
 
-        <!-- Tam Performans Tablosu -->
         <div class="chart-card">
             <div class="chart-header">
                 <div class="chart-title-group">
-                    <h3>Bağımsız Test Seti (2023–2024) Model Karşılaştırma Tablosu</h3>
-                    <span class="chart-subtitle">Eğitim Dönemi: 2019–2022 (210 hafta) · Test Dönemi: 2023–2024 (105 hafta) · Veri Sızıntısı Yok</span>
+                    <h3 id="tabloBaslik">Bağımsız Test Seti Model Karşılaştırma Tablosu</h3>
+                    <span class="chart-subtitle" id="donemAltBaslik">Eğitim: 2019–2022 · Bağımsız Test: 2023–2026</span>
                 </div>
             </div>
             <div class="table-scroll">
@@ -82,12 +120,11 @@
             </div>
         </div>
 
-        <!-- Zaman Serisi Tahmin Grafigi -->
-        <div class="chart-card">
+        <div class="chart-card" style="margin-top:1.25rem;">
             <div class="chart-header">
                 <div class="chart-title-group">
-                    <h3>7 Günlük Akış Tahmini: GloFAS Akışı vs Model A vs Model B</h3>
-                    <span class="chart-subtitle">2023–2024 bağımsız test dönemi haftalık zaman serisi</span>
+                    <h3 id="grafikBaslik">7 Günlük Akış Tahmini: GloFAS Akışı vs Model A vs Model B</h3>
+                    <span class="chart-subtitle">2023–2026 bağımsız test dönemi haftalık zaman serisi</span>
                 </div>
             </div>
             <div class="chart-wrapper" style="height:370px;">
@@ -95,78 +132,43 @@
             </div>
         </div>
 
-        <!-- Mevsimsel Bulgular & Havza Secim Tablosu -->
         <div class="two-col-charts">
             <div class="chart-card">
                 <div class="chart-header">
                     <div class="chart-title-group">
                         <h3>Mevsimsel Hata Analizi (XGBoost A vs B)</h3>
-                        <span class="chart-subtitle">Kar bilgisinin farklı mevsimlerdeki gerçek etkisi</span>
+                        <span class="chart-subtitle">Kar bilgisinin farklı mevsimlerdeki etkisi</span>
                     </div>
                 </div>
                 <div class="table-scroll">
                     <table class="trend-tablo">
                         <thead>
-                            <tr>
-                                <th>Mevsim</th>
-                                <th>n</th>
-                                <th>MAE A</th>
-                                <th>MAE B</th>
-                                <th>Değişim</th>
-                            </tr>
+                            <tr><th>Mevsim</th><th>n</th><th>MAE A</th><th>MAE B</th><th>Değişim</th></tr>
                         </thead>
-                        <tbody id="mevsimTabloBody">
-                            <tr><td colspan="5">Yükleniyor...</td></tr>
-                        </tbody>
+                        <tbody id="mevsimTabloBody"><tr><td colspan="5">Yükleniyor...</td></tr></tbody>
                     </table>
                 </div>
-                <p style="font-size:0.84rem; color:#475569; margin-top:0.85rem;">
-                    <strong>Bilimsel Yorum:</strong> Kış birikim döneminde ve yaz-sonbahar çekilmesinde kar verisi hatayı belirgin biçimde düşürürken,
-                    ilkbahardaki ani taşkın piklerinde 4 yıllık kısa eğitim serisi nedeniyle XGBoost ek özniteliklerde aşırı uyum eğilimi göstermiştir;
-                    buna karşın daha sade olan doğrusal <strong>Ridge B</strong> modeli NSE=0.901 ile en yüksek genel tutarlılığı sağlamıştır.
-                </p>
             </div>
 
             <div class="chart-card">
                 <div class="chart-header">
                     <div class="chart-title-group">
-                        <h3>Havza Seçimi Fizibilite Puanlaması (Aşama 1)</h3>
-                        <span class="chart-subtitle">100 puan üzerinden nesnel kriter değerlendirmesi</span>
+                        <h3>7 Bölge — Ridge B (Karlı) vs Ridge A (Karsız) NSE</h3>
+                        <span class="chart-subtitle">Bölgeler arası genelleme tutarlılığı</span>
                     </div>
                 </div>
-                <div class="table-scroll">
-                    <table class="trend-tablo">
-                        <thead>
-                            <tr>
-                                <th>Ölçüt (Ağırlık)</th>
-                                <th>Yukarı Fırat</th>
-                                <th>Y. Kızılırmak</th>
-                                <th>Çoruh</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr><td>Akış Verisi Erişimi (%30)</td><td class="mono-num">21</td><td class="mono-num">22</td><td class="mono-num">14</td></tr>
-                            <tr><td>Kar Rejimi Uygunluğu (%25)</td><td class="mono-num">24</td><td class="mono-num">17</td><td class="mono-num">23</td></tr>
-                            <tr><td>Uydu & Meteoroloji (%20)</td><td class="mono-num">14</td><td class="mono-num">16</td><td class="mono-num">10</td></tr>
-                            <tr><td>Baraj Etkisi Yönetimi (%15)</td><td class="mono-num">10</td><td class="mono-num">11</td><td class="mono-num">4</td></tr>
-                            <tr><td>Uygulanabilirlik (%10)</td><td class="mono-num">9</td><td class="mono-num">8</td><td class="mono-num">5</td></tr>
-                            <tr style="font-weight:700; background:#F4F6F9;">
-                                <td>Toplam (100)</td><td class="mono-num">78 (Seçildi)</td><td class="mono-num">74 (Yedek)</td><td class="mono-num">56 (Elendi)</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                <div class="chart-wrapper" style="height:260px;">
+                    <canvas id="bolgeNseGrafik"></canvas>
                 </div>
             </div>
         </div>
 
-        <!-- Bilimsel Durustluk ve Sinirliliklar -->
         <div class="notice-box notice-box-danger" style="margin-top:1.5rem;">
             <h3 style="font-size:1rem; color:#991B1B; margin-bottom:0.5rem;">Sınırlılıklar ve Bilimsel Dürüstlük Beyanı</h3>
             <ul style="font-size:0.88rem; color:#475569; padding-left:1.25rem; line-height:1.65;">
-                <li><strong>NDSI bir su hacmi ölçüsü değildir:</strong> NDSI yalnızca pikselin yüzeyde karla kaplı olup olmadığını tespit eder; kar derinliğini veya Kar Su Eşdeğerini (SWE) doğrudan ölçmez.</li>
-                <li><strong>Bulutluluk ve kalite kontrolü:</strong> Sentinel-2 piksellerinde %85'in üzerinde bulut olan haftalar (tüm serinin %4.7'si) sıfır kar sayılmamış, yalnızca geçmişten ileri taşıma (forward-fill) ile doldurularak veri sızıntısı önlenmiştir.</li>
-                <li><strong>Akış verisinin niteliği:</strong> Kullanılan günlük akış verisi Copernicus CEMS GloFAS v4 yeniden analiz ürünüdür; fiziksel DSİ Akım Gözlem İstasyonu (AGİ) ölçümleri ile kalibrasyon gelecek aşama olarak planlanmıştır.</li>
-                <li><strong>Model karmaşıklığı bulgusu:</strong> Bu veri boyutunda (n=210 eğitim haftası) sade doğrusal Ridge B modeli (NSE=0.901), XGBoost B'den (NSE=0.886) daha kararlı genelleme yapmıştır.</li>
+                <li><strong>NDSI bir su hacmi ölçüsü değildir:</strong> NDSI yalnızca yüzeydeki kar varlığını ölçer; kar derinliği veya Kar Su Eşdeğeri (SWE) yerine geçmez.</li>
+                <li><strong>Bölgesel kar rejimi farkı:</strong> Doğu Anadolu ve Karadeniz gibi yoğun kar rejimine sahip bölgelerde kar örtüsünün katkısı daha belirginken, Ege ve Akdeniz gibi yağmur ağırlıklı havzalarda etkisi daha sınırlı kalabilir.</li>
+                <li><strong>Akış verisinin niteliği:</strong> Kullanılan akış verisi Copernicus CEMS GloFAS v4 küresel yeniden analiz ürünüdür; fiziksel DSİ AGİ istasyonlarıyla kalibrasyon gelecek çalışma olarak planlanmıştır.</li>
             </ul>
         </div>
     </div>
@@ -175,24 +177,54 @@
 
 {% block scripts %}
 <script>
+const params = new URLSearchParams(window.location.search);
+let secilenBolge = params.get('bolge') || 'dogu_anadolu';
+let deneyChart = null, nseChart = null;
+
 document.addEventListener('DOMContentLoaded', function() {
-    fetch('/api/deney-sonuclari')
+    document.querySelectorAll('#deneyBolgeButtons .btn-bolge').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.bolge === secilenBolge);
+        btn.addEventListener('click', function() {
+            bolgeSec(this.dataset.bolge);
+        });
+    });
+    deneyYukle(secilenBolge);
+});
+
+function bolgeSec(kod) {
+    secilenBolge = kod;
+    document.querySelectorAll('#deneyBolgeButtons .btn-bolge').forEach(b => {
+        b.classList.toggle('active', b.dataset.bolge === kod);
+    });
+    deneyYukle(kod);
+}
+
+function deneyYukle(bolge) {
+    fetch(`/api/deney-sonuclari?bolge=${encodeURIComponent(bolge)}`)
         .then(r => r.json())
         .then(veri => {
+            if (veri.tum_bolgeler) {
+                yediBolgeTablosuCiz(veri.tum_bolgeler, bolge);
+                bolgeNseGrafikCiz(veri.tum_bolgeler);
+            }
+
             const m = veri.metrikler;
             if (!m || !m.model_A_kar_yok) return;
 
+            document.getElementById('veriKaynakBaslik').textContent = `${m.isim} — Veri Kaynakları ve Doğrulama`;
+            document.getElementById('seciliHavzaMeta').textContent = m.veri_kaynaklari?.havza || '—';
+            document.getElementById('seciliAkisMeta').textContent = m.veri_kaynaklari?.akis || '—';
             document.getElementById('s2Era5Corr').textContent = m.veri_kaynaklari?.s2_era5_kar_korelasyonu ?? '—';
+            document.getElementById('donemAltBaslik').textContent = `Eğitim: ${m.veri_kaynaklari?.egitim_donemi || '—'} · Test: ${m.veri_kaynaklari?.test_donemi || '—'}`;
+            document.getElementById('tabloBaslik').textContent = `${m.bolge_adi} (${m.havza_adi}) — Model Karşılaştırma Tablosu`;
+            document.getElementById('grafikBaslik').textContent = `${m.bolge_adi} — 7 Günlük Akış Tahmini (GloFAS vs Model A vs B)`;
 
             document.getElementById('metrikMaeRidgeA').textContent = m.ridge_A_kar_yok.MAE + ' m³/s';
             document.getElementById('metrikNseRidgeA').textContent = `RMSE: ${m.ridge_A_kar_yok.RMSE} | NSE: ${m.ridge_A_kar_yok.NSE}`;
-
             document.getElementById('metrikMaeRidgeB').textContent = m.ridge_B_kar_var.MAE + ' m³/s';
             document.getElementById('metrikNseRidgeB').textContent = `RMSE: ${m.ridge_B_kar_var.RMSE} | NSE: ${m.ridge_B_kar_var.NSE}`;
-
             document.getElementById('metrikMaeXgbA').textContent = m.model_A_kar_yok.MAE + ' m³/s';
             document.getElementById('metrikNseXgbA').textContent = `RMSE: ${m.model_A_kar_yok.RMSE} | NSE: ${m.model_A_kar_yok.NSE}`;
-
             document.getElementById('metrikMaeXgbB').textContent = m.model_B_kar_var.MAE + ' m³/s';
             document.getElementById('metrikNseXgbB').textContent = `RMSE: ${m.model_B_kar_var.RMSE} | NSE: ${m.model_B_kar_var.NSE}`;
 
@@ -203,7 +235,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 { ad: 'XGBoost — Model A', kar: 'Yok', d: m.model_A_kar_yok },
                 { ad: 'XGBoost — Model B', kar: 'Var (NDSI)', d: m.model_B_kar_var }
             ];
-
             document.getElementById('modelKarsilastirmaBody').innerHTML = satirlar.map(s => `
                 <tr style="${s.vurgu ? 'background:#E6F4F1; font-weight:600;' : ''}">
                     <td>${s.ad}</td>
@@ -225,8 +256,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 document.getElementById('mevsimTabloBody').innerHTML = mv.map(x => {
                     const renk = x.d.MAE_iyilesme_yuzde >= 0 ? '#166534' : '#991B1B';
                     const isaret = x.d.MAE_iyilesme_yuzde >= 0 ? '+' : '';
-                    return `
-                    <tr>
+                    return `<tr>
                         <td>${x.ad}</td>
                         <td class="mono-num">${x.d.n}</td>
                         <td class="mono-num">${x.d.MAE_A}</td>
@@ -237,13 +267,51 @@ document.addEventListener('DOMContentLoaded', function() {
             }
 
             if (veri.zaman_serisi && veri.zaman_serisi.length > 0) {
-                deneyGrafigiCiz(veri.zaman_serisi);
+                deneyGrafigiCiz(veri.zaman_serisi, m.ridge_B_kar_var.NSE);
             }
         });
-});
+}
 
-let deneyChart = null;
-function deneyGrafigiCiz(zamanSerisi) {
+function yediBolgeTablosuCiz(tumBolgeler, aktifKod) {
+    const tbody = document.getElementById('yediBolgeOzetBody');
+    tbody.innerHTML = Object.entries(tumBolgeler).map(([kod, b]) => `
+        <tr onclick="bolgeSec('${kod}')" style="cursor:pointer; ${kod === aktifKod ? 'background:#DBEAFE; font-weight:600;' : ''}">
+            <td><span class="bolge-dot" style="background:${b.renk}; margin-right:6px;"></span>${b.bolge_adi}</td>
+            <td>${b.havza_adi} (${b.kesit})</td>
+            <td class="mono-num">${Math.round(b.alan_km2).toLocaleString('tr-TR')}</td>
+            <td class="mono-num">${b.veri_kaynaklari.s2_era5_kar_korelasyonu}</td>
+            <td class="mono-num">${b.ridge_A_kar_yok.MAE}</td>
+            <td class="mono-num">${b.ridge_B_kar_var.MAE}</td>
+            <td class="mono-num">${b.ridge_B_kar_var.NSE}</td>
+            <td class="mono-num">${b.model_B_kar_var.NSE}</td>
+        </tr>
+    `).join('');
+}
+
+function bolgeNseGrafikCiz(tumBolgeler) {
+    const ctx = document.getElementById('bolgeNseGrafik').getContext('2d');
+    if (nseChart) nseChart.destroy();
+    const liste = Object.values(tumBolgeler);
+    nseChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: liste.map(b => b.bolge_adi),
+            datasets: [
+                { label: 'Ridge A (Karsız)', data: liste.map(b => b.ridge_A_kar_yok.NSE), backgroundColor: '#94A3B8', borderRadius: 3 },
+                { label: 'Ridge B (NDSI Karlı)', data: liste.map(b => b.ridge_B_kar_var.NSE), backgroundColor: '#157F73', borderRadius: 3 }
+            ]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: {
+                x: { ticks: { color: '#475569', font: { size: 10 } }, grid: { display: false } },
+                y: { ticks: { color: '#64748B' }, grid: { color: '#EEF2F6' } }
+            }
+        }
+    });
+}
+
+function deneyGrafigiCiz(zamanSerisi, ridgeNse) {
     const ctx = document.getElementById('deneyZamanSerisiGrafik').getContext('2d');
     if (deneyChart) deneyChart.destroy();
 
@@ -252,51 +320,16 @@ function deneyGrafigiCiz(zamanSerisi) {
         data: {
             labels: zamanSerisi.map(d => d.tarih),
             datasets: [
-                {
-                    label: 'Referans Akış (GloFAS v4)',
-                    data: zamanSerisi.map(d => d.gozlem),
-                    borderColor: '#0F233C',
-                    borderWidth: 2,
-                    pointRadius: 0,
-                    tension: 0.1
-                },
-                {
-                    label: 'Ridge B (Kar Verili - NSE 0.901)',
-                    data: zamanSerisi.map(d => d.ridge_B),
-                    borderColor: '#157F73',
-                    borderWidth: 2,
-                    pointRadius: 0,
-                    tension: 0.15
-                },
-                {
-                    label: 'XGBoost Model A (Kar Verisiz)',
-                    data: zamanSerisi.map(d => d.model_A_kar_yok),
-                    borderColor: '#B45309',
-                    borderWidth: 1.5,
-                    borderDash: [4, 4],
-                    pointRadius: 0,
-                    tension: 0.15
-                },
-                {
-                    label: 'XGBoost Model B (Kar Verili)',
-                    data: zamanSerisi.map(d => d.model_B_kar_var),
-                    borderColor: '#2C6E91',
-                    borderWidth: 1.8,
-                    pointRadius: 0,
-                    tension: 0.15
-                }
+                { label: 'Referans Akış (GloFAS v4)', data: zamanSerisi.map(d => d.gozlem), borderColor: '#0F233C', borderWidth: 2, pointRadius: 0, tension: 0.1 },
+                { label: `Ridge B (Kar Verili - NSE ${ridgeNse})`, data: zamanSerisi.map(d => d.ridge_B), borderColor: '#157F73', borderWidth: 2, pointRadius: 0, tension: 0.15 },
+                { label: 'XGBoost Model A (Kar Verisiz)', data: zamanSerisi.map(d => d.model_A_kar_yok), borderColor: '#B45309', borderWidth: 1.5, borderDash: [4, 4], pointRadius: 0, tension: 0.15 },
+                { label: 'XGBoost Model B (Kar Verili)', data: zamanSerisi.map(d => d.model_B_kar_var), borderColor: '#2C6E91', borderWidth: 1.8, pointRadius: 0, tension: 0.15 }
             ]
         },
         options: {
-            responsive: true,
-            maintainAspectRatio: false,
+            responsive: true, maintainAspectRatio: false,
             interaction: { intersect: false, mode: 'index' },
-            plugins: {
-                legend: { labels: { color: '#334155' } },
-                tooltip: {
-                    callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y} m³/s` }
-                }
-            },
+            plugins: { legend: { labels: { color: '#334155' } }, tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y} m³/s` } } },
             scales: {
                 x: { ticks: { color: '#64748B', maxTicksLimit: 12 }, grid: { color: '#EEF2F6' } },
                 y: { title: { display: true, text: 'Akış (m³/s)', color: '#475569' }, ticks: { color: '#64748B' }, grid: { color: '#EEF2F6' } }

@@ -1,8 +1,8 @@
-
-
 import os
 import sys
-from datetime import datetime, timedelta
+import json
+import calendar
+from datetime import datetime
 
 # Windows terminal UTF-8 desteği
 if sys.stdout.encoding != 'utf-8':
@@ -10,7 +10,7 @@ if sys.stdout.encoding != 'utf-8':
         sys.stdout.reconfigure(encoding='utf-8')
     except Exception:
         pass
-import json
+
 import numpy as np
 import pandas as pd
 import joblib
@@ -28,83 +28,65 @@ sys.path.insert(0, os.path.join(proje_koku, 'src'))
 
 from config.ayarlar import (
     FLASK_HOST, FLASK_PORT, FLASK_DEBUG, FLASK_GIZLI_ANAHTAR,
-    HAVZALAR, XGBOOST_MODEL_DOSYA, RF_MODEL_DOSYA, SCALER_DOSYA,
-    KAR_ZAMAN_SERISI_DOSYA, METEOROLOJI_DOSYA, MODEL_VERISI_DOSYA,
-    OZNITELIKLER, HEDEF_DEGISKEN, RAPOR_DIZINI, KURAKLIK_SEVIYELERI,
-    ISLENMIS_VERI_DIZINI
+    BOLGELER, HAVZALAR, VARSAYILAN_BOLGE, GEE_PROJE_ID,
+    KAR_ZAMAN_SERISI_DOSYA, METEOROLOJI_DOSYA, RAPOR_DIZINI, RAPOR_KOK_DIZINI,
+    ISLENMIS_VERI_DIZINI, BOLGE_HAM_DIZINI, BOLGE_ISLENMIS_DIZINI, BOLGE_MODEL_DIZINI,
+    YEDI_BOLGE_GEOJSON_DOSYA, YEDI_BOLGE_DENEY_VERISI_DOSYA,
+    YEDI_BOLGE_KAR_ZAMAN_SERISI_DOSYA, YEDI_BOLGE_DENEY_SONUC_DOSYA
 )
 
-# Flask uygulamasını oluştur
-# __name__ → Python'a bu dosyanın adını söyler (template/static yolları için)
-app = Flask(__name__, 
-            template_folder='templates',
-            static_folder='static')
-
+app = Flask(__name__, template_folder='templates', static_folder='static')
 app.secret_key = FLASK_GIZLI_ANAHTAR
 
-# CORS: Farklı portlardan gelen API isteklerine izin ver
 if has_cors:
     CORS(app)
 
-
-# Modeller ve veriler
-_xgb_model = None
-_rf_model = None
-_scaler = None
-_model_A = None
-_model_B = None
-_scaler_A = None
-_scaler_B = None
+# Global cache ve modeller
+_bolge_modeller = {}
 _kar_df = None
+_deney_df = None
 _met_df = None
 _spi_df = None
-_deney_ozet = None
+_deney_7_ozet = None
 _gee_tile_cache = {}
 _gee_baslatildi = False
 
 
 def modelleri_hazirla():
-    """
-    Gercek uydu/reanaliz verilerini ve egitilmis modelleri yukler.
-    """
-    global _xgb_model, _rf_model, _scaler, _model_A, _model_B, _scaler_A, _scaler_B
-    global _kar_df, _met_df, _spi_df, _deney_ozet
-    
-    print("[KarIZ] Sistem baslatiliyor...")
-    
+    """7 bölge için gerçek uydu/reanaliz verilerini ve eğitilmiş modelleri yükler."""
+    global _bolge_modeller, _kar_df, _deney_df, _met_df, _spi_df, _deney_7_ozet
+
+    print("[KarIZ] 7 Bolge sistemi baslatiliyor...")
+
+    # 1. Aylık kar zaman serisi (7 bölge)
+    kar_yol = YEDI_BOLGE_KAR_ZAMAN_SERISI_DOSYA if os.path.exists(YEDI_BOLGE_KAR_ZAMAN_SERISI_DOSYA) else KAR_ZAMAN_SERISI_DOSYA
     try:
-        _kar_df = pd.read_csv(KAR_ZAMAN_SERISI_DOSYA, encoding='utf-8-sig')
+        _kar_df = pd.read_csv(kar_yol, encoding='utf-8-sig')
         _kar_df['tarih'] = pd.to_datetime(_kar_df['tarih'])
-        print("   [OK] Gercek Sentinel-2 kar zaman serisi yuklendi")
+        if 'bolge' not in _kar_df.columns:
+            _kar_df['bolge'] = 'dogu_anadolu'
+        print(f"   [OK] Kar zaman serisi yuklendi ({_kar_df['bolge'].nunique()} bolge)")
     except Exception as e:
-        print(f"   [HATA] Kar verisi yuklenemedi: {e}")
-    
+        print(f"   [HATA] Kar zaman serisi yuklenemedi: {e}")
+
+    # 2. Haftalık 7 bölge deney verisi
+    deney_csv = YEDI_BOLGE_DENEY_VERISI_DOSYA if os.path.exists(YEDI_BOLGE_DENEY_VERISI_DOSYA) else os.path.join(ISLENMIS_VERI_DIZINI, 'kariz_bilimsel_deney_verisi.csv')
+    try:
+        _deney_df = pd.read_csv(deney_csv, encoding='utf-8-sig')
+        _deney_df['tarih'] = pd.to_datetime(_deney_df['tarih'])
+        if 'bolge' not in _deney_df.columns:
+            _deney_df['bolge'] = 'dogu_anadolu'
+        print(f"   [OK] Haftalik deney verisi yuklendi ({len(_deney_df)} satir, {_deney_df['bolge'].nunique()} bolge)")
+    except Exception as e:
+        print(f"   [HATA] Haftalik deney verisi yuklenemedi: {e}")
+
+    # 3. Meteoroloji ve SPI (7 bölge)
     try:
         _met_df = pd.read_csv(METEOROLOJI_DOSYA, encoding='utf-8-sig')
-        print("   [OK] Gercek NASA POWER meteoroloji verisi yuklendi")
+        print(f"   [OK] NASA POWER meteoroloji verisi yuklendi ({_met_df['havza'].nunique()} bolge)")
     except Exception as e:
         print(f"   [HATA] Meteoroloji verisi yuklenemedi: {e}")
 
-    # Gercek deney modelleri (Model A & Model B)
-    model_dir = os.path.join(proje_koku, 'models')
-    try:
-        _model_A = joblib.load(os.path.join(model_dir, 'model_A_kar_yok.joblib'))
-        _model_B = joblib.load(os.path.join(model_dir, 'model_B_kar_var.joblib'))
-        _scaler_A = joblib.load(os.path.join(model_dir, 'scaler_A.joblib'))
-        _scaler_B = joblib.load(os.path.join(model_dir, 'scaler_B.joblib'))
-        print("   [OK] Model A & Model B (Yukari Firat gercek veri) yuklendi")
-    except Exception as e:
-        print(f"   [UYARI] Model A/B yuklenemedi: {e}")
-
-    json_yol = os.path.join(RAPOR_DIZINI, 'bilimsel_deney_sonuclari.json')
-    if os.path.exists(json_yol):
-        try:
-            with open(json_yol, 'r', encoding='utf-8') as f:
-                _deney_ozet = json.load(f)
-        except Exception:
-            pass
-    
-    # SPI hesapla
     if _met_df is not None:
         try:
             from kuraklik_uyari import kuraklik_analizi_yap
@@ -112,114 +94,225 @@ def modelleri_hazirla():
             print("   [OK] SPI kuraklik indeksi hesaplandi")
         except Exception as e:
             print(f"   [UYARI] SPI hesaplanamadi: {e}")
-    
+
+    # 4. Her bölge için Model A & Model B yükle
+    _bolge_modeller = {}
+    for kod in BOLGELER:
+        b_dir = os.path.join(BOLGE_MODEL_DIZINI, kod)
+        try:
+            _bolge_modeller[kod] = {
+                'model_A': joblib.load(os.path.join(b_dir, 'model_A_kar_yok.joblib')),
+                'model_B': joblib.load(os.path.join(b_dir, 'model_B_kar_var.joblib')),
+                'ridge_A': joblib.load(os.path.join(b_dir, 'ridge_A_kar_yok.joblib')),
+                'ridge_B': joblib.load(os.path.join(b_dir, 'ridge_B_kar_var.joblib')),
+                'scaler_A': joblib.load(os.path.join(b_dir, 'scaler_A.joblib')),
+                'scaler_B': joblib.load(os.path.join(b_dir, 'scaler_B.joblib')),
+            }
+        except Exception:
+            pass
+
+    if not _bolge_modeller:
+        # Geriye dönük fallback: kök models/ altındaki Doğu Anadolu modelleri
+        model_dir = os.path.join(proje_koku, 'models')
+        try:
+            _bolge_modeller['dogu_anadolu'] = {
+                'model_A': joblib.load(os.path.join(model_dir, 'model_A_kar_yok.joblib')),
+                'model_B': joblib.load(os.path.join(model_dir, 'model_B_kar_var.joblib')),
+                'scaler_A': joblib.load(os.path.join(model_dir, 'scaler_A.joblib')),
+                'scaler_B': joblib.load(os.path.join(model_dir, 'scaler_B.joblib')),
+            }
+        except Exception as e:
+            print(f"   [UYARI] Modeller yuklenemedi: {e}")
+    print(f"   [OK] {len(_bolge_modeller)} bolge icin Model A & B yuklendi")
+
+    # 5. 7 Bölge deney özet JSON
+    if os.path.exists(YEDI_BOLGE_DENEY_SONUC_DOSYA):
+        try:
+            with open(YEDI_BOLGE_DENEY_SONUC_DOSYA, 'r', encoding='utf-8') as f:
+                _deney_7_ozet = json.load(f)
+            print("   [OK] 7 bolge bilimsel deney sonuclari yuklendi")
+        except Exception as e:
+            print(f"   [UYARI] 7 bolge JSON yuklenemedi: {e}")
+
     print("[KarIZ] Sistem hazir.\n")
 
 
+# -----------------------------------------------------------------------------
+# Sayfa Rotaları
+# -----------------------------------------------------------------------------
+
 @app.route('/')
 def ana_sayfa():
-    """Ana sayfa — Proje tanıtımı ve temel istatistikler."""
+    """Ana sayfa — 7 Bölge özeti ve temel istatistikler."""
     istatistikler = _istatistik_hesapla()
-    return render_template('index.html', istatistikler=istatistikler, havzalar=HAVZALAR)
+    return render_template('index.html', istatistikler=istatistikler, bolgeler=BOLGELER, havzalar=BOLGELER)
 
 
 @app.route('/harita')
 def harita_sayfasi():
-    """İnteraktif kar haritası sayfası."""
-    return render_template('harita.html', havzalar=HAVZALAR)
+    """7 Bölge İnteraktif NDSI kar haritası sayfası."""
+    return render_template('harita.html', bolgeler=BOLGELER, havzalar=BOLGELER)
 
 
 @app.route('/tahmin')
 def tahmin_sayfasi():
-    """Su akışı tahmin paneli."""
-    return render_template('tahmin.html', havzalar=HAVZALAR)
+    """7 Bölge karşılaştırmalı su akışı tahmin paneli."""
+    bolge_ozetleri = _deney_7_ozet.get('bolgeler', {}) if _deney_7_ozet else {}
+    return render_template('tahmin.html', bolgeler=BOLGELER, havzalar=BOLGELER, bolge_ozetleri=bolge_ozetleri)
 
 
 @app.route('/basit-tahmin')
 def basit_tahmin_sayfasi():
-    """Basit tahmin sayfası — sadece gerçek veri olan tarihler (2019-2024)."""
+    """7 Bölge basit tahmin sayfası — gerçek veri tarihleri (2019–2026)."""
     tarihler = []
-    csv_yol = os.path.join(ISLENMIS_VERI_DIZINI, 'kariz_bilimsel_deney_verisi.csv')
-    if os.path.exists(csv_yol):
-        df_tarih = pd.read_csv(csv_yol, encoding='utf-8-sig')
-        df_tarih['tarih'] = pd.to_datetime(df_tarih['tarih'])
-        df_tarih = df_tarih.sort_values('tarih')
-        tarihler = df_tarih['tarih'].dt.strftime('%Y-%m-%d').tolist()
-    return render_template('basit-tahmin.html', havzalar=HAVZALAR, tarihler=tarihler)
+    if _deney_df is not None and len(_deney_df) > 0:
+        tarihler = sorted(_deney_df['tarih'].dt.strftime('%Y-%m-%d').unique().tolist())
+    return render_template('basit-tahmin.html', bolgeler=BOLGELER, havzalar=BOLGELER, tarihler=tarihler)
 
 
 @app.route('/uyari')
 def uyari_sayfasi():
-    """Kuraklık erken uyarı sistemi."""
-    return render_template('uyari.html', havzalar=HAVZALAR)
+    """7 Bölge SPI kuraklık erken uyarı sistemi."""
+    return render_template('uyari.html', bolgeler=BOLGELER, havzalar=BOLGELER)
 
 
 @app.route('/analiz')
 def analiz_sayfasi():
-    """Zaman serisi analiz sayfası."""
-    return render_template('analiz.html', havzalar=HAVZALAR)
+    """7 Bölge zaman serisi analiz sayfası."""
+    return render_template('analiz.html', bolgeler=BOLGELER, havzalar=BOLGELER)
 
 
 @app.route('/bilimsel-deney')
 def bilimsel_deney_sayfasi():
-    """TÜBİTAK 2204-A: Model A (Kar Yok) vs Model B (Kar Var) Karşılaştırması."""
-    return render_template('deney.html', havzalar=HAVZALAR)
+    """7 Bölge Model A (Kar Yok) vs Model B (Kar Var) Karşılaştırması."""
+    return render_template('deney.html', bolgeler=BOLGELER, havzalar=BOLGELER)
+
+
+# -----------------------------------------------------------------------------
+# API Rotaları
+# -----------------------------------------------------------------------------
+
+@app.route('/api/bolgeler')
+def api_bolgeler():
+    """7 coğrafi bölgenin meta verileri ve deney özetleri."""
+    sonuc = {}
+    bolge_ozetleri = _deney_7_ozet.get('bolgeler', {}) if _deney_7_ozet else {}
+    for kod, bilgi in BOLGELER.items():
+        girdi = dict(bilgi)
+        if kod in bolge_ozetleri:
+            bo = bolge_ozetleri[kod]
+            girdi['s2_era5_r'] = bo.get('veri_kaynaklari', {}).get('s2_era5_kar_korelasyonu')
+            girdi['ridge_b_nse'] = bo.get('ridge_B_kar_var', {}).get('NSE')
+            girdi['xgb_b_nse'] = bo.get('model_B_kar_var', {}).get('NSE')
+            girdi['varsayilan_girdiler'] = bo.get('varsayilan_girdiler', {})
+            girdi['akis_esikleri'] = bo.get('akis_esikleri', {})
+        sonuc[kod] = girdi
+    return jsonify(sonuc)
+
+
+@app.route('/api/havzalar')
+def api_havzalar():
+    """Geriye dönük uyumluluk için HAVZALAR (7 bölge) listesi."""
+    return jsonify(BOLGELER)
 
 
 @app.route('/api/deney-sonuclari')
 def api_deney_sonuclari():
-    """Bilimsel deney metrikleri ve test tahmin zaman serisi."""
-    json_yol = os.path.join(RAPOR_DIZINI, 'bilimsel_deney_sonuclari.json')
-    csv_yol = os.path.join(proje_koku, 'data', 'processed', 'test_tahmin_karsilastirma.csv')
-    
-    sonuc = {'metrikler': {}, 'zaman_serisi': []}
-    if os.path.exists(json_yol):
-        with open(json_yol, 'r', encoding='utf-8') as f:
-            sonuc['metrikler'] = json.load(f)
-            
+    """Seçili bölge için bilimsel deney metrikleri + 7 bölge karşılaştırması."""
+    bolge = request.args.get('bolge', VARSAYILAN_BOLGE)
+    if bolge not in BOLGELER:
+        bolge = VARSAYILAN_BOLGE
+
+    sonuc = {'bolge': bolge, 'metrikler': {}, 'zaman_serisi': [], 'tum_bolgeler': {}}
+
+    if _deney_7_ozet and 'bolgeler' in _deney_7_ozet:
+        sonuc['tum_bolgeler'] = _deney_7_ozet['bolgeler']
+        sonuc['genel_ozet'] = _deney_7_ozet.get('ozet', {})
+        sonuc['metrikler'] = _deney_7_ozet['bolgeler'].get(bolge, {})
+    else:
+        json_yol = os.path.join(RAPOR_KOK_DIZINI, 'bilimsel_deney_sonuclari.json')
+        if os.path.exists(json_yol):
+            with open(json_yol, 'r', encoding='utf-8') as f:
+                sonuc['metrikler'] = json.load(f)
+
+    csv_yol = os.path.join(BOLGE_ISLENMIS_DIZINI, f'{bolge}_test_tahmin.csv')
+    if not os.path.exists(csv_yol):
+        csv_yol = os.path.join(ISLENMIS_VERI_DIZINI, 'test_tahmin_karsilastirma.csv')
     if os.path.exists(csv_yol):
         df_test = pd.read_csv(csv_yol, encoding='utf-8-sig')
         sonuc['zaman_serisi'] = df_test.to_dict(orient='records')
-        
+
     return jsonify(sonuc)
 
 
 @app.route('/api/istatistikler')
 def api_istatistikler():
-    """Genel proje istatistikleri."""
+    """Genel proje istatistikleri (7 bölge)."""
     return jsonify(_istatistik_hesapla())
 
 
 @app.route('/api/zaman-serisi')
 def api_zaman_serisi():
-    """Kar örtüsü zaman serisi verisi — kariz_bilimsel_deney_verisi.csv'den okunur."""
+    """Seçili bölge veya tüm 7 bölge için kar örtüsü zaman serisi verisi."""
     try:
-        csv_yol = os.path.join(ISLENMIS_VERI_DIZINI, 'kariz_bilimsel_deney_verisi.csv')
-        if not os.path.exists(csv_yol):
+        if _deney_df is None or len(_deney_df) == 0:
             return jsonify({'hata': 'Veri dosyası bulunamadı. Önce gercek_veri_cek.py çalıştırın.'}), 404
 
-        df = pd.read_csv(csv_yol, encoding='utf-8-sig')
-        df['tarih'] = pd.to_datetime(df['tarih'])
-        df = df.sort_values('tarih')
-
+        bolge = request.args.get('bolge', 'tumu')
         yil_baslangic = int(request.args.get('yil_baslangic', 2015))
         yil_bitis = int(request.args.get('yil_bitis', 2026))
-        df = df[((df['yil'] >= yil_baslangic) & (df['yil'] <= yil_bitis))]
+
+        df = _deney_df[(_deney_df['yil'] >= yil_baslangic) & (_deney_df['yil'] <= yil_bitis)].copy()
+
+        if bolge != 'tumu' and bolge in BOLGELER:
+            df_sec = df[df['bolge'] == bolge].sort_values('tarih')
+            alan_km2 = BOLGELER[bolge]['alan_km2']
+            bolge_baslik = BOLGELER[bolge]['isim']
+        else:
+            # 7 bölgenin haftalık toplam kar alanı
+            df_sec = (df.groupby(['tarih', 'yil', 'ay'], as_index=False)
+                      .agg({'kar_alani_km2': 'sum', 's2_goruntu_sayisi': 'sum'})
+                      .sort_values('tarih'))
+            alan_km2 = round(sum(b['alan_km2'] for b in BOLGELER.values()), 1)
+            bolge_baslik = "Türkiye 7 Coğrafi Bölge (Toplam)"
 
         sonuc = {
-            'tarihler': df['tarih'].dt.strftime('%Y-%m-%d').tolist(),
-            'kar_alani': df['kar_alani_km2'].round(0).tolist(),
-            'yillar': df['yil'].tolist(),
-            'aylar': df['ay'].tolist()
+            'bolge': bolge,
+            'bolge_baslik': bolge_baslik,
+            'alan_km2': alan_km2,
+            'tarihler': df_sec['tarih'].dt.strftime('%Y-%m-%d').tolist(),
+            'kar_alani': df_sec['kar_alani_km2'].round(1).tolist(),
+            'yillar': df_sec['yil'].tolist(),
+            'aylar': df_sec['ay'].tolist()
         }
 
-        yillik = df.groupby('yil')['kar_alani_km2'].agg(['mean', 'max', 'min']).reset_index()
-        sonuc['yillik_ort'] = yillik['mean'].round(0).tolist()
-        sonuc['yillik_max'] = yillik['max'].round(0).tolist()
+        yillik = df_sec.groupby('yil')['kar_alani_km2'].agg(['mean', 'max', 'min']).reset_index()
+        sonuc['yillik_ort'] = yillik['mean'].round(1).tolist()
+        sonuc['yillik_max'] = yillik['max'].round(1).tolist()
         sonuc['yillik_yillar'] = yillik['yil'].tolist()
 
-        aylik = df.groupby('ay')['kar_alani_km2'].mean().reset_index()
-        sonuc['aylik_profil'] = aylik['kar_alani_km2'].round(0).tolist()
+        aylik = df_sec.groupby('ay')['kar_alani_km2'].mean().reset_index()
+        sonuc['aylik_profil'] = aylik['kar_alani_km2'].round(1).tolist()
+
+        # 7 Bölge karşılaştırma özeti (ortalama ve kış ortalaması kar alanı + oranı)
+        bolge_ozet = []
+        for kod, bilgi in BOLGELER.items():
+            bdf = df[df['bolge'] == kod]
+            if len(bdf) > 0:
+                ort = float(bdf['kar_alani_km2'].mean())
+                kis_ort = float(bdf[bdf['ay'].isin([1, 2, 3])]['kar_alani_km2'].mean())
+                bolge_ozet.append({
+                    'kod': kod,
+                    'bolge_adi': bilgi['bolge_adi'],
+                    'havza_adi': bilgi['havza_adi'],
+                    'alan_km2': bilgi['alan_km2'],
+                    'ort_kar_km2': round(ort, 1),
+                    'ort_kar_orani': round((ort / bilgi['alan_km2']) * 100.0, 1),
+                    'kis_kar_km2': round(kis_ort, 1),
+                    'kis_kar_orani': round((kis_ort / bilgi['alan_km2']) * 100.0, 1),
+                    'renk': bilgi['renk']
+                })
+        sonuc['bolge_karsilastirma'] = bolge_ozet
 
         return jsonify(sonuc)
     except Exception as e:
@@ -228,7 +321,18 @@ def api_zaman_serisi():
 
 @app.route('/api/havza-geojson')
 def api_havza_geojson():
-    """WWF/HydroSHEDS Yukari Firat (Karasu) havza poligonu GeoJSON."""
+    """WWF/HydroSHEDS 7 Bölge veya tekil bölge havza poligonu GeoJSON."""
+    bolge = request.args.get('bolge', 'tumu')
+    if bolge != 'tumu' and bolge in BOLGELER:
+        yol = os.path.join(BOLGE_HAM_DIZINI, f'{bolge}.geojson')
+        if os.path.exists(yol):
+            with open(yol, 'r', encoding='utf-8') as f:
+                return jsonify(json.load(f))
+
+    if os.path.exists(YEDI_BOLGE_GEOJSON_DOSYA):
+        with open(YEDI_BOLGE_GEOJSON_DOSYA, 'r', encoding='utf-8') as f:
+            return jsonify(json.load(f))
+
     yol = os.path.join(proje_koku, 'data', 'raw', 'karasu_havza_hydrosheds.geojson')
     if os.path.exists(yol):
         with open(yol, 'r', encoding='utf-8') as f:
@@ -238,33 +342,48 @@ def api_havza_geojson():
 
 @app.route('/api/ndsi-tile')
 def api_ndsi_tile():
-    """GEE uzerinden secili yil ve ay icin gercek Sentinel-2 NDSI karo (tile) URL'i dondurur."""
+    """GEE üzerinden seçili bölge(ler), yıl ve ay için gerçek Sentinel-2 NDSI karo URL'i döndürür."""
     global _gee_baslatildi
     yil = int(request.args.get('yil', 2024))
     ay = int(request.args.get('ay', 2))
-    anahtar = f"{yil}-{ay:02d}"
+    bolge = request.args.get('bolge', 'tumu')
+    if bolge != 'tumu' and bolge not in BOLGELER:
+        bolge = VARSAYILAN_BOLGE
+
+    anahtar = f"{bolge}-{yil}-{ay:02d}"
     if anahtar in _gee_tile_cache:
         return jsonify(_gee_tile_cache[anahtar])
 
     try:
         import ee
-        import calendar
         if not _gee_baslatildi:
-            ee.Initialize(project='kariz-510916')
+            ee.Initialize(project=GEE_PROJE_ID)
             _gee_baslatildi = True
 
         son_gun = calendar.monthrange(yil, ay)[1]
         bas = f"{yil}-{ay:02d}-01"
         bit = f"{yil}-{ay:02d}-{son_gun:02d}"
 
-        geom = ee.FeatureCollection('WWF/HydroSHEDS/v1/Basins/hybas_6').filterBounds(
-            ee.Geometry.Point([39.50, 39.70])
-        ).first().geometry()
+        hybas_fc = ee.FeatureCollection('WWF/HydroSHEDS/v1/Basins/hybas_6')
+
+        if bolge == 'tumu':
+            hybas_ids = [b['hybas_id'] for b in BOLGELER.values()]
+            fc = hybas_fc.filter(ee.Filter.inList('HYBAS_ID', hybas_ids))
+            geom = fc.geometry()
+            toplam_alan = sum(b['alan_km2'] for b in BOLGELER.values())
+            olcek = 1000
+        else:
+            bilgi = BOLGELER[bolge]
+            fc = hybas_fc.filter(ee.Filter.eq('HYBAS_ID', bilgi['hybas_id']))
+            geom = fc.first().geometry()
+            toplam_alan = bilgi['alan_km2']
+            olcek = 500
 
         s2 = ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED').filterBounds(geom).filterDate(bas, bit)
         sayi = int(s2.size().getInfo())
         if sayi == 0:
-            return jsonify({'tile_url': None, 'goruntu_sayisi': 0, 'mesaj': 'Bu donem icin Sentinel-2 goruntusu bulunamadi'})
+            return jsonify({'tile_url': None, 'goruntu_sayisi': 0, 'bolge': bolge,
+                            'mesaj': 'Bu dönem için Sentinel-2 görüntüsü bulunamadı'})
 
         def mask_snow(img):
             scl = img.select('SCL')
@@ -274,52 +393,83 @@ def api_ndsi_tile():
             kar = ndsi.gt(0.4).And(img.select('B3').gt(1000))
             return kar.updateMask(gecerli)
 
-        comp = s2.map(mask_snow).mean().selfMask().clip(geom)
+        kar_ortalama = s2.map(mask_snow).mean()
+        comp = kar_ortalama.selfMask().clip(geom)
         m = comp.getMapId({'min': 0.1, 'max': 1.0, 'palette': ['#93C5FD', '#3B82F6', '#1E3A8A']})
 
-        # Kar alani hesapla (km2) — Sentinel-2'den canli
-        kar_ortalama = s2.map(mask_snow).mean().clip(geom)
-        kar_piksel = kar_ortalama.gt(0.5)
-        pixel_area_km2 = ee.Image.pixelArea().divide(1e6)
-        alan_result = kar_piksel.multiply(pixel_area_km2).reduceRegion(
-            reducer=ee.Reducer.sum(),
-            geometry=geom,
-            scale=500,
-            maxPixels=1e10
-        )
-        alan_info = alan_result.getInfo()
-        kar_alani_km2 = None
-        if alan_info:
-            values = list(alan_info.values())
-            if values:
-                kar_alani_km2 = round(values[0], 1)
+        # Sentinel-2'den canlı kar alanı hesabı (km²)
+        kar_piksel_alan = kar_ortalama.gt(0.5).multiply(ee.Image.pixelArea().divide(1e6))
+
+        bolge_detay = {}
+        if bolge == 'tumu':
+            # Tek GEE reduceRegions çağrısı ile 7 bölgenin ayrı kar alanını da hesapla
+            bolge_ozet_fc = kar_piksel_alan.reduceRegions(
+                collection=fc,
+                reducer=ee.Reducer.sum(),
+                scale=olcek
+            ).getInfo()
+            id_to_kod = {b['hybas_id']: k for k, b in BOLGELER.items()}
+            toplam_kar = 0.0
+            for feat in bolge_ozet_fc.get('features', []):
+                props = feat.get('properties', {})
+                hid = props.get('HYBAS_ID')
+                kod = id_to_kod.get(hid)
+                val = float(props.get('sum') or 0.0)
+                toplam_kar += val
+                if kod:
+                    b_alan = BOLGELER[kod]['alan_km2']
+                    bolge_detay[kod] = {
+                        'bolge_adi': BOLGELER[kod]['bolge_adi'],
+                        'havza_adi': BOLGELER[kod]['havza_adi'],
+                        'kar_alani_km2': round(val, 1),
+                        'kar_orani_yuzde': round((val / b_alan) * 100.0, 1)
+                    }
+            kar_alani_km2 = round(toplam_kar, 1)
+        else:
+            alan_info = kar_piksel_alan.clip(geom).reduceRegion(
+                reducer=ee.Reducer.sum(),
+                geometry=geom,
+                scale=olcek,
+                maxPixels=1e10
+            ).getInfo()
+            kar_alani_km2 = None
+            if alan_info:
+                values = [v for v in alan_info.values() if v is not None]
+                if values:
+                    kar_alani_km2 = round(float(values[0]), 1)
 
         sonuc = {
+            'bolge': bolge,
             'tile_url': m['tile_fetcher'].url_format,
             'goruntu_sayisi': sayi,
             'donem': anahtar,
             'kaynak': 'ESA Sentinel-2 L2A (Google Earth Engine)',
-            'kar_alani_km2': kar_alani_km2
+            'kar_alani_km2': kar_alani_km2,
+            'toplam_alan_km2': round(toplam_alan, 1),
+            'bolge_detay': bolge_detay
         }
-        if kar_alani_km2 is not None:
-            sonuc['kar_orani_yuzde'] = round((kar_alani_km2 / 22703.9) * 100.0, 1)
+        if kar_alani_km2 is not None and toplam_alan > 0:
+            sonuc['kar_orani_yuzde'] = round((kar_alani_km2 / toplam_alan) * 100.0, 1)
+
         _gee_tile_cache[anahtar] = sonuc
         return jsonify(sonuc)
     except Exception as e:
-        return jsonify({'tile_url': None, 'hata': str(e)}), 200
+        return jsonify({'tile_url': None, 'bolge': bolge, 'hata': str(e)}), 200
 
 
 @app.route('/api/tahmin', methods=['POST'])
 def api_tahmin():
-    """
-    Yukari Firat (Karasu) icin 7 gunluk akis tahmini:
-    Model A (Kar verisiz) ve Model B (Sentinel-2 NDSI kar verili) karsilastirmali tahmini.
-    """
-    if _model_A is None or _model_B is None:
-        return jsonify({'hata': 'Model A / Model B yuklenmedi. Once deney_model_karsilastir.py calistirin.'}), 500
-
+    """Seçili bölge için 7 günlük akış tahmini: Model A (Kar Yok) vs Model B (Kar Var)."""
     try:
         veri = request.get_json()
+        bolge = veri.get('bolge', VARSAYILAN_BOLGE)
+        if bolge not in BOLGELER:
+            bolge = VARSAYILAN_BOLGE
+
+        modeller = _bolge_modeller.get(bolge)
+        if not modeller:
+            return jsonify({'hata': f'{bolge} için modeller yüklenmedi. Önce deney_model_karsilastir.py çalıştırın.'}), 500
+
         akis_t = float(veri.get('akis_t', 45.0))
         akis_lag1 = float(veri.get('akis_lag1', 42.0))
         akis_lag2 = float(veri.get('akis_lag2', 38.0))
@@ -327,37 +477,44 @@ def api_tahmin():
         yagis = float(veri.get('yagis', 18.0))
         sicaklik_ort7 = float(veri.get('sicaklik_ort7', sicaklik))
         yagis_toplam7 = float(veri.get('yagis_toplam7', yagis))
-        kar_alani = float(veri.get('kar_alani', 12000.0))
-        kar_degisim_7g = float(veri.get('kar_degisim_7g', -800.0))
+        kar_alani = float(veri.get('kar_alani', 5000.0))
+        kar_degisim_7g = float(veri.get('kar_degisim_7g', -300.0))
         kar_sicaklik_etkilesim = max(0.0, sicaklik) * kar_alani / 1000.0
 
         X_A = np.array([[akis_t, akis_lag1, akis_lag2, sicaklik, yagis, sicaklik_ort7, yagis_toplam7]])
         X_B = np.array([[akis_t, akis_lag1, akis_lag2, sicaklik, yagis, sicaklik_ort7, yagis_toplam7,
                          kar_alani, kar_degisim_7g, kar_sicaklik_etkilesim]])
 
-        tahmin_A = max(0.0, round(float(_model_A.predict(_scaler_A.transform(X_A))[0]), 2))
-        tahmin_B = max(0.0, round(float(_model_B.predict(_scaler_B.transform(X_B))[0]), 2))
+        tahmin_A = max(0.0, round(float(modeller['model_A'].predict(modeller['scaler_A'].transform(X_A))[0]), 2))
+        tahmin_B = max(0.0, round(float(modeller['model_B'].predict(modeller['scaler_B'].transform(X_B))[0]), 2))
 
-        # Dusuk akis riski siniflandirmasi (Karasu GloFAS 2019-2024 dagilimina gore: Q20 ~ 16 m3/s, Q10 ~ 11 m3/s)
-        if tahmin_B < 12.0:
-            risk_etiket = "Yuksek Dusuk-Akis Riski (Q < 12 m3/s)"
+        esikler = {'q10': 12.0, 'q20': 22.0, 'q90': 200.0}
+        if _deney_7_ozet and bolge in _deney_7_ozet.get('bolgeler', {}):
+            esikler = _deney_7_ozet['bolgeler'][bolge].get('akis_esikleri', esikler)
+
+        q10, q20, q90 = esikler.get('q10', 12.0), esikler.get('q20', 22.0), esikler.get('q90', 200.0)
+        if tahmin_B < q10:
+            risk_etiket = f"Yüksek Düşük-Akış Riski (Q < {q10} m³/s)"
             renk = "#991B1B"
-        elif tahmin_B < 22.0:
-            risk_etiket = "Orta Dusuk-Akis Riski (12 - 22 m3/s)"
+        elif tahmin_B < q20:
+            risk_etiket = f"Orta Düşük-Akış Riski ({q10} – {q20} m³/s)"
             renk = "#92400E"
-        elif tahmin_B > 200.0:
-            risk_etiket = "Yuksek Akis / Kar Erime Piki (> 200 m3/s)"
+        elif tahmin_B > q90:
+            risk_etiket = f"Yüksek Akış / Erime Piki (> {q90} m³/s)"
             renk = "#1E40AF"
         else:
-            risk_etiket = "Normal Hidrolojik Akis Rejimi"
+            risk_etiket = "Normal Hidrolojik Akış Rejimi"
             renk = "#166534"
 
+        bilgi = BOLGELER[bolge]
         return jsonify({
+            'bolge': bolge,
             'tahmin_A_m3s': tahmin_A,
             'tahmin_B_m3s': tahmin_B,
             'tahmin_m3s': tahmin_B,
             'fark_m3s': round(tahmin_B - tahmin_A, 2),
-            'havza': 'Yukari Firat (Karasu) - HYBAS 2266',
+            'havza': f"{bilgi['isim']} ({bilgi['kesit']})",
+            'kesit': bilgi['kesit'],
             'yorum': risk_etiket,
             'renk': renk,
             'haftalik_hacim_m3': round(tahmin_B * 86400 * 7, 0)
@@ -368,44 +525,41 @@ def api_tahmin():
 
 @app.route('/api/basit-tahmin', methods=['GET', 'POST'])
 def api_basit_tahmin():
-    """
-    Veri setinden otomatik veri çekip Model A (Kar Yok) ve Model B (Kar Var)
-    ile tahmin üretir. Kullanıcı sadece tarih seçer.
-    """
-    if _model_A is None or _model_B is None:
-        return jsonify({'hata': 'Modeller yüklenmedi. Önce deney_model_karsilastir.py çalıştırın.'}), 500
-
+    """Seçili bölge ve tarih için gerçek veri setinden otomatik tahmin üretir."""
     try:
         if request.method == 'POST':
             veri = request.get_json()
             tarih_str = veri.get('tarih')
+            bolge = veri.get('bolge', VARSAYILAN_BOLGE)
         else:
             tarih_str = request.args.get('tarih')
+            bolge = request.args.get('bolge', VARSAYILAN_BOLGE)
+
+        if bolge not in BOLGELER:
+            bolge = VARSAYILAN_BOLGE
+
+        modeller = _bolge_modeller.get(bolge)
+        if not modeller:
+            return jsonify({'hata': f'{bolge} için modeller yüklenmedi.'}), 500
 
         if not tarih_str:
             return jsonify({'hata': 'Tarih parametresi gerekli (YYYY-MM-DD)'}), 400
 
-        csv_yol = os.path.join(ISLENMIS_VERI_DIZINI, 'kariz_bilimsel_deney_verisi.csv')
-        if not os.path.exists(csv_yol):
-            return jsonify({'hata': 'Veri dosyası bulunamadı. Önce gercek_veri_cek.py çalıştırın.'}), 404
+        if _deney_df is None or len(_deney_df) == 0:
+            return jsonify({'hata': 'Veri seti yüklenmedi.'}), 404
 
-        df = pd.read_csv(csv_yol, encoding='utf-8-sig')
-        df['tarih'] = pd.to_datetime(df['tarih'])
-        df = df.sort_values('tarih').reset_index(drop=True)
+        df = _deney_df[_deney_df['bolge'] == bolge].sort_values('tarih').reset_index(drop=True)
+        if len(df) == 0:
+            return jsonify({'hata': f'{bolge} için veri bulunamadı.'}), 404
 
         secilen = pd.Timestamp(tarih_str)
         satir = df[df['tarih'] == secilen]
         if len(satir) == 0:
-            # En yakın tarihe git
             df['fark'] = (df['tarih'] - secilen).abs()
-            satir = df.loc[df['fark'].idxmin()].to_frame().T
-            secilen_tarih = satir['tarih'].iloc[0].strftime('%Y-%m-%d')
-        else:
-            secilen_tarih = tarih_str
-
+            satir = df.loc[[df['fark'].idxmin()]]
+        secilen_tarih = satir['tarih'].iloc[0].strftime('%Y-%m-%d')
         satir = satir.iloc[0]
 
-        # Model A ve B için aynı özellikler (deney_model_karsilastir.py ile uyumlu)
         akis_t = float(satir['akis_m3s'])
         akis_lag1 = float(satir['akis_lag1']) if pd.notna(satir['akis_lag1']) else 0.0
         akis_lag2 = float(satir['akis_lag2']) if pd.notna(satir['akis_lag2']) else 0.0
@@ -416,21 +570,25 @@ def api_basit_tahmin():
         kar_alani = float(satir['kar_alani_km2']) if pd.notna(satir['kar_alani_km2']) else 0.0
         kar_degisim_7g = float(satir['kar_degisim_7g']) if pd.notna(satir['kar_degisim_7g']) else 0.0
         kar_sicaklik_etkilesim = float(satir['kar_sicaklik_etkilesim']) if pd.notna(satir['kar_sicaklik_etkilesim']) else max(0.0, sicaklik) * kar_alani / 1000.0
+        gercek_7g = float(satir['hedef_akis_7g']) if pd.notna(satir.get('hedef_akis_7g')) else None
 
         X_A = np.array([[akis_t, akis_lag1, akis_lag2, sicaklik, yagis, sicaklik_ort7, yagis_toplam7]])
         X_B = np.array([[akis_t, akis_lag1, akis_lag2, sicaklik, yagis, sicaklik_ort7, yagis_toplam7,
                          kar_alani, kar_degisim_7g, kar_sicaklik_etkilesim]])
 
-        tahmin_A = max(0.0, round(float(_model_A.predict(_scaler_A.transform(X_A))[0]), 2))
-        tahmin_B = max(0.0, round(float(_model_B.predict(_scaler_B.transform(X_B))[0]), 2))
+        tahmin_A = max(0.0, round(float(modeller['model_A'].predict(modeller['scaler_A'].transform(X_A))[0]), 2))
+        tahmin_B = max(0.0, round(float(modeller['model_B'].predict(modeller['scaler_B'].transform(X_B))[0]), 2))
 
+        bilgi = BOLGELER[bolge]
         return jsonify({
+            'bolge': bolge,
             'tarih': secilen_tarih,
             'tahmin_A_m3s': tahmin_A,
             'tahmin_B_m3s': tahmin_B,
             'tahmin_m3s': tahmin_B,
+            'gercek_akis_m3s': round(gercek_7g, 2) if gercek_7g is not None else None,
             'fark_m3s': round(tahmin_B - tahmin_A, 2),
-            'havza': 'Yukari Firat (Karasu) - HYBAS 2266',
+            'havza': f"{bilgi['isim']} ({bilgi['kesit']})",
             'girdiler': {
                 'akis_m3s': round(akis_t, 2),
                 'sicaklik_C': round(sicaklik, 2),
@@ -444,10 +602,9 @@ def api_basit_tahmin():
 
 @app.route('/api/kuraklik')
 def api_kuraklik():
-    """Tüm havzalar için güncel kuraklık durumu."""
+    """Tüm 7 bölge için güncel kuraklık durumu."""
     if _spi_df is None:
         return jsonify({'hata': 'SPI verisi hesaplanamadı'}), 500
-    
     try:
         from kuraklik_uyari import guncel_kuraklik_durumu
         durum = guncel_kuraklik_durumu(_spi_df)
@@ -458,23 +615,20 @@ def api_kuraklik():
 
 @app.route('/api/kuraklik/havza/<havza_kod>')
 def api_kuraklik_havza(havza_kod):
-    """Belirli bir havzanın SPI zaman serisi."""
+    """Belirli bir bölgenin SPI zaman serisi."""
     if _spi_df is None:
         return jsonify({'hata': 'SPI verisi yok'}), 500
-    
+
     havza_df = _spi_df[_spi_df['havza'] == havza_kod].copy()
-    
     if len(havza_df) == 0:
         return jsonify({'hata': f'{havza_kod} bulunamadı'}), 404
-    
+
     havza_df = havza_df.sort_values(['yil', 'ay'])
-    
-    tarihler = (havza_df['yil'].astype(str) + '-' + 
-                havza_df['ay'].astype(str).str.zfill(2)).tolist()
-    
+    tarihler = (havza_df['yil'].astype(str) + '-' + havza_df['ay'].astype(str).str.zfill(2)).tolist()
+
     return jsonify({
         'havza': havza_kod,
-        'isim': HAVZALAR.get(havza_kod, {}).get('isim', havza_kod),
+        'isim': BOLGELER.get(havza_kod, {}).get('isim', havza_kod),
         'tarihler': tarihler,
         'SPI_3': havza_df['SPI_3'].round(3).tolist(),
         'SPI_6': havza_df['SPI_6'].round(3).tolist(),
@@ -486,15 +640,13 @@ def api_kuraklik_havza(havza_kod):
 
 @app.route('/api/meteoroloji/havza/<havza_kod>')
 def api_meteoroloji_havza(havza_kod):
-    """Belirli havzanın meteoroloji verisi."""
+    """Belirli bölgenin meteoroloji verisi."""
     if _met_df is None:
         return jsonify({'hata': 'Meteoroloji verisi yok'}), 500
-    
+
     havza_df = _met_df[_met_df['havza'] == havza_kod].sort_values(['yil', 'ay'])
-    
-    tarihler = (havza_df['yil'].astype(str) + '-' + 
-                havza_df['ay'].astype(str).str.zfill(2)).tolist()
-    
+    tarihler = (havza_df['yil'].astype(str) + '-' + havza_df['ay'].astype(str).str.zfill(2)).tolist()
+
     return jsonify({
         'tarihler': tarihler,
         'sicaklik': havza_df['sicaklik_C'].round(1).tolist(),
@@ -503,64 +655,65 @@ def api_meteoroloji_havza(havza_kod):
     })
 
 
-@app.route('/api/havzalar')
-def api_havzalar():
-    """Tüm havzaların listesi."""
-    return jsonify(HAVZALAR)
-
-
 @app.route('/api/gorsel/<dosya_adi>')
 def api_gorsel(dosya_adi):
     """Üretilmiş grafikleri servis et."""
     return send_from_directory(RAPOR_DIZINI, dosya_adi)
 
+
 def _istatistik_hesapla():
-    """Ana sayfa icin gercek veri setlerinden temel istatistikleri hesaplar."""
+    """Ana sayfa için 7 bölge gerçek veri setlerinden temel istatistikleri hesaplar."""
+    toplam_alan = int(round(sum(b['alan_km2'] for b in BOLGELER.values())))
     stats = {
-        'havza_alani': 22704,
-        'havza_sayisi': len(HAVZALAR),
-        'yil_sayisi': 6,
+        'havza_alani': toplam_alan,
+        'bolge_sayisi': len(BOLGELER),
+        'havza_sayisi': len(BOLGELER),
+        'yil_sayisi': 8,
         'goruntu_sayisi': 0,
         'ortalama_kar': 0,
         'max_kar': 0,
         'trend': 0,
         'model_r2': 0.0,
         'ridge_nse': 0.0,
-        's2_era5_r': 0.0
+        's2_era5_r': 0.0,
+        'ort_xgb_nse': 0.0
     }
 
-    if _kar_df is not None and len(_kar_df) > 0:
+    if _deney_df is not None and len(_deney_df) > 0:
+        try:
+            stats['goruntu_sayisi'] = int(_deney_df['s2_goruntu_sayisi'].sum())
+            stats['yil_sayisi'] = int(_deney_df['yil'].nunique())
+            haftalik_top = _deney_df.groupby('tarih')['kar_alani_km2'].sum()
+            stats['ortalama_kar'] = int(haftalik_top.mean())
+            stats['max_kar'] = int(haftalik_top.max())
+        except Exception:
+            pass
+    elif _kar_df is not None and len(_kar_df) > 0:
         try:
             stats['goruntu_sayisi'] = int(_kar_df['goruntu_sayisi'].sum())
             stats['ortalama_kar'] = int(_kar_df['kar_alani_km2'].mean())
             stats['max_kar'] = int(_kar_df['kar_alani_km2'].max())
             stats['yil_sayisi'] = int(_kar_df['yil'].nunique())
-
-            yillik = _kar_df.groupby('yil')['kar_alani_km2'].mean()
-            if len(yillik) > 1:
-                z = np.polyfit(yillik.index, yillik.values, 1)
-                stats['trend'] = int(round(z[0]))
         except Exception:
             pass
 
-    if _deney_ozet and 'model_B_kar_var' in _deney_ozet:
-        stats['model_r2'] = _deney_ozet['model_B_kar_var'].get('R2', 0.0)
-        stats['ridge_nse'] = _deney_ozet.get('ridge_B_kar_var', {}).get('NSE', 0.0)
-        stats['s2_era5_r'] = _deney_ozet.get('veri_kaynaklari', {}).get('s2_era5_kar_korelasyonu', 0.0)
+    if _deney_7_ozet and 'ozet' in _deney_7_ozet:
+        oz = _deney_7_ozet['ozet']
+        stats['ridge_nse'] = oz.get('ort_ridge_b_nse', 0.0)
+        stats['s2_era5_r'] = oz.get('ort_s2_era5_r', 0.0)
+        stats['ort_xgb_nse'] = oz.get('ort_xgb_b_nse', 0.0)
+        stats['model_r2'] = oz.get('ort_xgb_b_nse', 0.0)
 
     return stats
 
 
 if __name__ == '__main__':
     modelleri_hazirla()
-
     print(f"[KarIZ] Web arayuzu baslatiliyor: http://{FLASK_HOST}:{FLASK_PORT}")
     print("        Durdurmak icin: Ctrl+C\n")
-
     app.run(
         host=FLASK_HOST,
         port=FLASK_PORT,
         debug=FLASK_DEBUG,
         use_reloader=False
     )
- 

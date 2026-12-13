@@ -1,0 +1,109 @@
+{
+  "bolge_kod": "dogu_anadolu",
+  "bolge_adi": "Doğu Anadolu",
+  "havza_adi": "Yukarı Fırat (Karasu)",
+  "isim": "Doğu Anadolu — Yukarı Fırat (Karasu)",
+  "kesit": "Kemah",
+  "alan_km2": 22703.9,
+  "renk": "#1B4965",
+  "veri_kaynaklari": {
+    "uydu": "ESA Sentinel-2 L2A (COPERNICUS/S2_SR_HARMONIZED) via GEE",
+    "meteoroloji": "ECMWF ERA5-Land Daily Aggregated via GEE",
+    "akis": "Copernicus CEMS GloFAS v4 Reanaliz (Kemah 39.6N, 38.9E)",
+    "havza": "WWF/HydroSHEDS Level-6 (HYBAS_ID 2060668190, 22703.9 km2)",
+    "veri_turu": "GERCEK UYDU VE REANALIZ VERISI (Sentetik degildir)",
+    "egitim_donemi": "2019-01-15 / 2022-12-31 (n=210)",
+    "test_donemi": "2023-01-01 / 2026-11-26 (n=207)",
+    "s2_era5_kar_korelasyonu": 0.957,
+    "s2_gecerli_hafta_yuzdesi": 95.4,
+    "toplam_goruntu_sayisi": 12737
+  },
+  "akis_esikleri": {
+    "q10": 8.6,
+    "q20": 12.9,
+    "q50": 35.0,
+    "q90": 208.8
+  },
+  "varsayilan_girdiler": {
+    "akis_t": 79.1,
+    "akis_lag1": 41.1,
+    "akis_lag2": 60.5,
+    "sicaklik": 1.9,
+    "yagis": 14.8,
+    "kar_alani": 11456.0,
+    "kar_degisim_7g": -1845.0
+  },
+  "baseline": {
+    "MAE": 21.21,
+    "RMSE": 34.19,
+    "R2": 0.841,
+    "NSE": 0.841,
+    "PBIAS": -0.18
+  },
+  "ridge_A_kar_yok": {
+    "MAE": 16.7,
+    "RMSE": 27.04,
+    "R2": 0.901,
+    "NSE": 0.901,
+    "PBIAS": -2.38
+  },
+  "ridge_B_kar_var": {
+    "MAE": 15.61,
+    "RMSE": 23.94,
+    "R2": 0.922,
+    "NSE": 0.922,
+    "PBIAS": -0.79
+  },
+  "model_A_kar_yok": {
+    "MAE": 17.34,
+    "RMSE": 28.98,
+    "R2": 0.886,
+    "NSE": 0.886,
+    "PBIAS": -4.02
+  },
+  "model_B_kar_var": {
+    "MAE": 15.02,
+    "RMSE": 23.63,
+    "R2": 0.924,
+    "NSE": 0.924,
+    "PBIAS": 3.69
+  },
+  "iyilesme_yuzdesi_genel": 13.38,
+  "iyilesme_yuzdesi_ridge": 6.53,
+  "iyilesme_yuzdesi_bahar": 4.2,
+  "iyilesme_yuzdesi_kis": 32.83,
+  "mevsimsel": {
+    "ilkbahar_erime": {
+      "MAE_A": 32.3,
+      "MAE_B": 30.94,
+      "MAE_fark_m3s": 1.36,
+      "MAE_iyilesme_yuzde": 4.2,
+      "RMSE_A": 43.68,
+      "RMSE_B": 38.76,
+      "RMSE_iyilesme_yuzde": 11.27,
+      "n": 52
+    },
+    "kis_birikim": {
+      "MAE_A": 13.76,
+      "MAE_B": 9.24,
+      "MAE_fark_m3s": 4.52,
+      "MAE_iyilesme_yuzde": 32.83,
+      "RMSE_A": 23.29,
+      "RMSE_B": 15.12,
+      "RMSE_iyilesme_yuzde": 35.06,
+      "n": 51
+    },
+    "yaz_sonbahar": {
+      "MAE_A": 11.62,
+      "MAE_B": 9.89,
+      "MAE_fark_m3s": 1.73,
+      "MAE_iyilesme_yuzde": 14.87,
+      "RMSE_A": 21.26,
+      "RMSE_B": 15.76,
+      "RMSE_iyilesme_yuzde": 25.84,
+      "n": 104
+    }
+  },
+  "egitim_ornek_sayisi": 210,
+  "test_ornek_sayisi": 207
+}

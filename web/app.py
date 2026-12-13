@@ -58,27 +58,54 @@ def modelleri_hazirla():
 
     print("[KarIZ] 7 Bolge sistemi baslatiliyor...")
 
-    # 1. Aylık kar zaman serisi (7 bölge)
-    kar_yol = YEDI_BOLGE_KAR_ZAMAN_SERISI_DOSYA if os.path.exists(YEDI_BOLGE_KAR_ZAMAN_SERISI_DOSYA) else KAR_ZAMAN_SERISI_DOSYA
+    # 1. Haftalık 7 bölge deney verisi
     try:
-        _kar_df = pd.read_csv(kar_yol, encoding='utf-8-sig')
-        _kar_df['tarih'] = pd.to_datetime(_kar_df['tarih'])
-        if 'bolge' not in _kar_df.columns:
-            _kar_df['bolge'] = 'dogu_anadolu'
-        print(f"   [OK] Kar zaman serisi yuklendi ({_kar_df['bolge'].nunique()} bolge)")
-    except Exception as e:
-        print(f"   [HATA] Kar zaman serisi yuklenemedi: {e}")
-
-    # 2. Haftalık 7 bölge deney verisi
-    deney_csv = YEDI_BOLGE_DENEY_VERISI_DOSYA if os.path.exists(YEDI_BOLGE_DENEY_VERISI_DOSYA) else os.path.join(ISLENMIS_VERI_DIZINI, 'kariz_bilimsel_deney_verisi.csv')
-    try:
-        _deney_df = pd.read_csv(deney_csv, encoding='utf-8-sig')
+        if os.path.exists(YEDI_BOLGE_DENEY_VERISI_DOSYA):
+            _deney_df = pd.read_csv(YEDI_BOLGE_DENEY_VERISI_DOSYA, encoding='utf-8-sig')
+        else:
+            bolge_parcalari = []
+            for kod in BOLGELER:
+                b_csv = os.path.join(BOLGE_ISLENMIS_DIZINI, f'{kod}_deney_verisi.csv')
+                if os.path.exists(b_csv):
+                    bolge_parcalari.append(pd.read_csv(b_csv, encoding='utf-8-sig'))
+            if bolge_parcalari:
+                _deney_df = pd.concat(bolge_parcalari, ignore_index=True)
+            else:
+                eski_csv = os.path.join(ISLENMIS_VERI_DIZINI, 'kariz_bilimsel_deney_verisi.csv')
+                _deney_df = pd.read_csv(eski_csv, encoding='utf-8-sig')
         _deney_df['tarih'] = pd.to_datetime(_deney_df['tarih'])
         if 'bolge' not in _deney_df.columns:
             _deney_df['bolge'] = 'dogu_anadolu'
         print(f"   [OK] Haftalik deney verisi yuklendi ({len(_deney_df)} satir, {_deney_df['bolge'].nunique()} bolge)")
     except Exception as e:
         print(f"   [HATA] Haftalik deney verisi yuklenemedi: {e}")
+
+    # 2. Aylık kar zaman serisi (7 bölge)
+    try:
+        if os.path.exists(YEDI_BOLGE_KAR_ZAMAN_SERISI_DOSYA):
+            _kar_df = pd.read_csv(YEDI_BOLGE_KAR_ZAMAN_SERISI_DOSYA, encoding='utf-8-sig')
+        elif _deney_df is not None and len(_deney_df) > 0 and 'bolge_adi' in _deney_df.columns:
+            aylik = (_deney_df.groupby(['bolge', 'bolge_adi', 'havza_adi', 'yil', 'ay'], as_index=False)
+                     .agg({
+                         'kar_orani': 'mean',
+                         'era5_kar_orani': 'mean',
+                         's2_goruntu_sayisi': 'sum',
+                         's2_gecerli_oran': 'mean',
+                         'kar_alani_km2': 'mean'
+                     }))
+            aylik['tarih'] = aylik['yil'].astype(str) + '-' + aylik['ay'].astype(str).str.zfill(2) + '-01'
+            _kar_df = aylik.rename(columns={
+                's2_goruntu_sayisi': 'goruntu_sayisi',
+                's2_gecerli_oran': 'gecerli_piksel_orani'
+            })
+        else:
+            _kar_df = pd.read_csv(KAR_ZAMAN_SERISI_DOSYA, encoding='utf-8-sig')
+        _kar_df['tarih'] = pd.to_datetime(_kar_df['tarih'])
+        if 'bolge' not in _kar_df.columns:
+            _kar_df['bolge'] = 'dogu_anadolu'
+        print(f"   [OK] Kar zaman serisi yuklendi ({_kar_df['bolge'].nunique()} bolge)")
+    except Exception as e:
+        print(f"   [HATA] Kar zaman serisi yuklenemedi: {e}")
 
     # 3. Meteoroloji ve SPI (7 bölge)
     try:
@@ -236,7 +263,7 @@ def api_deney_sonuclari():
                 sonuc['metrikler'] = json.load(f)
 
     csv_yol = os.path.join(BOLGE_ISLENMIS_DIZINI, f'{bolge}_test_tahmin.csv')
-    if not os.path.exists(csv_yol):
+    if not os.path.exists(csv_yol) and bolge == 'dogu_anadolu':
         csv_yol = os.path.join(ISLENMIS_VERI_DIZINI, 'test_tahmin_karsilastirma.csv')
     if os.path.exists(csv_yol):
         df_test = pd.read_csv(csv_yol, encoding='utf-8-sig')
@@ -286,13 +313,19 @@ def api_zaman_serisi():
             'aylar': df_sec['ay'].tolist()
         }
 
-        yillik = df_sec.groupby('yil')['kar_alani_km2'].agg(['mean', 'max', 'min']).reset_index()
-        sonuc['yillik_ort'] = yillik['mean'].round(1).tolist()
-        sonuc['yillik_max'] = yillik['max'].round(1).tolist()
-        sonuc['yillik_yillar'] = yillik['yil'].tolist()
+        if len(df_sec) > 0:
+            yillik = df_sec.groupby('yil')['kar_alani_km2'].agg(['mean', 'max', 'min']).reset_index()
+            sonuc['yillik_ort'] = yillik['mean'].round(1).tolist()
+            sonuc['yillik_max'] = yillik['max'].round(1).tolist()
+            sonuc['yillik_yillar'] = yillik['yil'].tolist()
 
-        aylik = df_sec.groupby('ay')['kar_alani_km2'].mean().reset_index()
-        sonuc['aylik_profil'] = aylik['kar_alani_km2'].round(1).tolist()
+            aylik = df_sec.groupby('ay')['kar_alani_km2'].mean().reset_index()
+            sonuc['aylik_profil'] = aylik['kar_alani_km2'].round(1).tolist()
+        else:
+            sonuc['yillik_ort'] = []
+            sonuc['yillik_max'] = []
+            sonuc['yillik_yillar'] = []
+            sonuc['aylik_profil'] = []
 
         # 7 Bölge karşılaştırma özeti (ortalama ve kış ortalaması kar alanı + oranı)
         bolge_ozet = []
@@ -333,11 +366,64 @@ def api_havza_geojson():
         with open(YEDI_BOLGE_GEOJSON_DOSYA, 'r', encoding='utf-8') as f:
             return jsonify(json.load(f))
 
+    ozellikler = []
+    for kod in BOLGELER:
+        gj = os.path.join(BOLGE_HAM_DIZINI, f'{kod}.geojson')
+        if os.path.exists(gj):
+            with open(gj, 'r', encoding='utf-8') as f:
+                ozellikler.append(json.load(f))
+    if ozellikler:
+        return jsonify({"type": "FeatureCollection", "features": ozellikler})
+
     yol = os.path.join(proje_koku, 'data', 'raw', 'karasu_havza_hydrosheds.geojson')
     if os.path.exists(yol):
         with open(yol, 'r', encoding='utf-8') as f:
             return jsonify(json.load(f))
     return jsonify({'hata': 'Havza siniri bulunamadi'}), 404
+
+
+def _yerel_aylik_kar_ozeti(bolge, yil, ay):
+    """Önceden işlenmiş Sentinel-2 haftalık verisinden seçili yıl/ay için bölge özeti döndürür."""
+    bolge_detay = {}
+    toplam_alan = sum(b['alan_km2'] for b in BOLGELER.values()) if bolge == 'tumu' else BOLGELER[bolge]['alan_km2']
+    if _deney_df is None or len(_deney_df) == 0:
+        return {
+            'kar_alani_km2': None,
+            'toplam_alan_km2': round(toplam_alan, 1),
+            'kar_orani_yuzde': None,
+            'goruntu_sayisi': 0,
+            'bolge_detay': bolge_detay
+        }
+
+    donem_df = _deney_df[(_deney_df['yil'] == yil) & (_deney_df['ay'] == ay)]
+    for kod, bilgi in BOLGELER.items():
+        bdf = donem_df[donem_df['bolge'] == kod]
+        if len(bdf) > 0:
+            ort_kar = float(bdf['kar_alani_km2'].mean())
+            b_alan = bilgi['alan_km2']
+            bolge_detay[kod] = {
+                'bolge_adi': bilgi['bolge_adi'],
+                'havza_adi': bilgi['havza_adi'],
+                'kar_alani_km2': round(ort_kar, 1),
+                'kar_orani_yuzde': round((ort_kar / b_alan) * 100.0, 1) if b_alan > 0 else 0.0
+            }
+
+    if bolge == 'tumu':
+        kar_alani = round(sum(v['kar_alani_km2'] for v in bolge_detay.values()), 1) if bolge_detay else None
+        goruntu_sayisi = int(donem_df['s2_goruntu_sayisi'].sum()) if len(donem_df) > 0 and 's2_goruntu_sayisi' in donem_df.columns else 0
+    else:
+        bdf = donem_df[donem_df['bolge'] == bolge]
+        kar_alani = round(float(bdf['kar_alani_km2'].mean()), 1) if len(bdf) > 0 else None
+        goruntu_sayisi = int(bdf['s2_goruntu_sayisi'].sum()) if len(bdf) > 0 and 's2_goruntu_sayisi' in bdf.columns else 0
+
+    kar_orani_yuzde = round((kar_alani / toplam_alan) * 100.0, 1) if kar_alani is not None and toplam_alan > 0 else None
+    return {
+        'kar_alani_km2': kar_alani,
+        'toplam_alan_km2': round(toplam_alan, 1),
+        'kar_orani_yuzde': kar_orani_yuzde,
+        'goruntu_sayisi': goruntu_sayisi,
+        'bolge_detay': bolge_detay
+    }
 
 
 @app.route('/api/ndsi-tile')
@@ -353,6 +439,8 @@ def api_ndsi_tile():
     anahtar = f"{bolge}-{yil}-{ay:02d}"
     if anahtar in _gee_tile_cache:
         return jsonify(_gee_tile_cache[anahtar])
+
+    yerel_ozet = _yerel_aylik_kar_ozeti(bolge, yil, ay)
 
     try:
         import ee
@@ -382,8 +470,17 @@ def api_ndsi_tile():
         s2 = ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED').filterBounds(geom).filterDate(bas, bit)
         sayi = int(s2.size().getInfo())
         if sayi == 0:
-            return jsonify({'tile_url': None, 'goruntu_sayisi': 0, 'bolge': bolge,
-                            'mesaj': 'Bu dönem için Sentinel-2 görüntüsü bulunamadı'})
+            return jsonify({
+                'tile_url': None,
+                'goruntu_sayisi': 0,
+                'bolge': bolge,
+                'donem': anahtar,
+                'kar_alani_km2': yerel_ozet['kar_alani_km2'],
+                'toplam_alan_km2': yerel_ozet['toplam_alan_km2'],
+                'kar_orani_yuzde': yerel_ozet['kar_orani_yuzde'],
+                'bolge_detay': yerel_ozet['bolge_detay'],
+                'mesaj': 'Bu dönem için Sentinel-2 görüntüsü bulunamadı'
+            })
 
         def mask_snow(img):
             scl = img.select('SCL')
@@ -394,49 +491,56 @@ def api_ndsi_tile():
             return kar.updateMask(gecerli)
 
         kar_ortalama = s2.map(mask_snow).mean()
-        comp = kar_ortalama.selfMask().clip(geom)
+        comp = kar_ortalama.selfMask().clipToCollection(fc) if bolge == 'tumu' else kar_ortalama.selfMask().clip(geom)
         m = comp.getMapId({'min': 0.1, 'max': 1.0, 'palette': ['#93C5FD', '#3B82F6', '#1E3A8A']})
 
-        # Sentinel-2'den canlı kar alanı hesabı (km²)
-        kar_piksel_alan = kar_ortalama.gt(0.5).multiply(ee.Image.pixelArea().divide(1e6))
-
-        bolge_detay = {}
-        if bolge == 'tumu':
-            # Tek GEE reduceRegions çağrısı ile 7 bölgenin ayrı kar alanını da hesapla
-            bolge_ozet_fc = kar_piksel_alan.reduceRegions(
-                collection=fc,
-                reducer=ee.Reducer.sum(),
-                scale=olcek
-            ).getInfo()
-            id_to_kod = {b['hybas_id']: k for k, b in BOLGELER.items()}
-            toplam_kar = 0.0
-            for feat in bolge_ozet_fc.get('features', []):
-                props = feat.get('properties', {})
-                hid = props.get('HYBAS_ID')
-                kod = id_to_kod.get(hid)
-                val = float(props.get('sum') or 0.0)
-                toplam_kar += val
-                if kod:
-                    b_alan = BOLGELER[kod]['alan_km2']
-                    bolge_detay[kod] = {
-                        'bolge_adi': BOLGELER[kod]['bolge_adi'],
-                        'havza_adi': BOLGELER[kod]['havza_adi'],
-                        'kar_alani_km2': round(val, 1),
-                        'kar_orani_yuzde': round((val / b_alan) * 100.0, 1)
-                    }
-            kar_alani_km2 = round(toplam_kar, 1)
-        else:
-            alan_info = kar_piksel_alan.clip(geom).reduceRegion(
-                reducer=ee.Reducer.sum(),
-                geometry=geom,
-                scale=olcek,
-                maxPixels=1e10
-            ).getInfo()
-            kar_alani_km2 = None
-            if alan_info:
-                values = [v for v in alan_info.values() if v is not None]
-                if values:
-                    kar_alani_km2 = round(float(values[0]), 1)
+        # Sentinel-2'den canlı kar alanı hesabı (km²) — hata olursa yerel özet kullanılır
+        kar_alani_km2 = yerel_ozet['kar_alani_km2']
+        bolge_detay = yerel_ozet['bolge_detay']
+        try:
+            kar_piksel_alan = kar_ortalama.gt(0.5).multiply(ee.Image.pixelArea().divide(1e6))
+            if bolge == 'tumu':
+                bolge_ozet_fc = kar_piksel_alan.reduceRegions(
+                    collection=fc,
+                    reducer=ee.Reducer.sum(),
+                    scale=olcek,
+                    tileScale=4
+                ).getInfo()
+                id_to_kod = {b['hybas_id']: k for k, b in BOLGELER.items()}
+                toplam_kar = 0.0
+                canli_detay = {}
+                for feat in bolge_ozet_fc.get('features', []):
+                    props = feat.get('properties', {})
+                    hid = props.get('HYBAS_ID')
+                    kod = id_to_kod.get(hid)
+                    val = float(props.get('sum') or 0.0)
+                    toplam_kar += val
+                    if kod:
+                        b_alan = BOLGELER[kod]['alan_km2']
+                        canli_detay[kod] = {
+                            'bolge_adi': BOLGELER[kod]['bolge_adi'],
+                            'havza_adi': BOLGELER[kod]['havza_adi'],
+                            'kar_alani_km2': round(val, 1),
+                            'kar_orani_yuzde': round((val / b_alan) * 100.0, 1)
+                        }
+                if canli_detay:
+                    bolge_detay = canli_detay
+                    kar_alani_km2 = round(toplam_kar, 1)
+            else:
+                alan_info = kar_piksel_alan.clip(geom).reduceRegion(
+                    reducer=ee.Reducer.sum(),
+                    geometry=geom,
+                    scale=olcek,
+                    maxPixels=1e10,
+                    bestEffort=True,
+                    tileScale=4
+                ).getInfo()
+                if alan_info:
+                    values = [v for v in alan_info.values() if v is not None]
+                    if values:
+                        kar_alani_km2 = round(float(values[0]), 1)
+        except Exception:
+            pass
 
         sonuc = {
             'bolge': bolge,
@@ -454,7 +558,18 @@ def api_ndsi_tile():
         _gee_tile_cache[anahtar] = sonuc
         return jsonify(sonuc)
     except Exception as e:
-        return jsonify({'tile_url': None, 'bolge': bolge, 'hata': str(e)}), 200
+        return jsonify({
+            'tile_url': None,
+            'bolge': bolge,
+            'donem': anahtar,
+            'goruntu_sayisi': yerel_ozet['goruntu_sayisi'],
+            'kar_alani_km2': yerel_ozet['kar_alani_km2'],
+            'toplam_alan_km2': yerel_ozet['toplam_alan_km2'],
+            'kar_orani_yuzde': yerel_ozet['kar_orani_yuzde'],
+            'bolge_detay': yerel_ozet['bolge_detay'],
+            'yerel_yedek': True,
+            'hata': str(e)
+        }), 200
 
 
 @app.route('/api/tahmin', methods=['POST'])

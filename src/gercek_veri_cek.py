@@ -76,7 +76,7 @@ def havza_siniri_getir(bolge_kod, bolge_bilgi):
     return havza.geometry(), alan_km2, bilgi
 
 
-def yillik_gee_veri_cek(geom, yil):
+def yillik_gee_veri_cek(geom, yil, parca_boyutu=4):
     """Belirli bir yıl için 7 günlük (haftalık) Sentinel-2 NDSI ve ERA5-Land verisini GEE'den çeker."""
     baslangic = pd.Timestamp(f"{yil}-01-01")
     bugun = pd.Timestamp.now().normalize()
@@ -110,7 +110,8 @@ def yillik_gee_veri_cek(geom, yil):
                 geometry=geom,
                 scale=750,
                 maxPixels=1e8,
-                bestEffort=True
+                bestEffort=True,
+                tileScale=2
             ),
             ee.Dictionary({'s2_kar_orani': None, 's2_gecerli_oran': 0.0})
         )
@@ -140,19 +141,21 @@ def yillik_gee_veri_cek(geom, yil):
         return ee.Feature(None, birlesik)
 
     satirlar = []
-    # Büyük havzalarda GEE "Too many concurrent aggregations" hatasını önlemek için 4 haftalık parçalar
-    for i in range(0, len(haftalar), 4):
-        parca = haftalar[i:i + 4]
+    # Büyük havzalarda GEE "Too many concurrent aggregations" hatasını önlemek için küçük parçalar
+    for i in range(0, len(haftalar), parca_boyutu):
+        parca = haftalar[i:i + parca_boyutu]
         tarih_listesi = ee.List([d.strftime('%Y-%m-%d') for d in parca])
         fc = ee.FeatureCollection(tarih_listesi.map(pencere_hesapla))
-        for deneme in range(4):
+        for deneme in range(5):
             try:
                 sonuc = fc.getInfo()
                 satirlar.extend([f['properties'] for f in sonuc['features']])
                 break
             except Exception as e:
-                if deneme < 3 and 'Too many' in str(e):
-                    time.sleep(5 * (deneme + 1))
+                if deneme < 4:
+                    bekle = 5 * (deneme + 1)
+                    print(f"    [UYARI] {yil} parca {i//parca_boyutu + 1} yeniden deneniyor ({bekle} sn): {e}")
+                    time.sleep(bekle)
                 else:
                     raise
     return satirlar
@@ -261,9 +264,10 @@ def tek_bolge_cek(bolge_kod, bolge_bilgi, force=False):
     else:
         tum_satirlar = []
         bitis_yil = datetime.now().year
+        parca_boyutu = 2 if bolge_bilgi.get('alan_km2', 0) > 25000 else 4
         for yil in range(2019, bitis_yil + 1):
             t0 = time.time()
-            satirlar = yillik_gee_veri_cek(geom, yil)
+            satirlar = yillik_gee_veri_cek(geom, yil, parca_boyutu=parca_boyutu)
             tum_satirlar.extend(satirlar)
             print(f"  [{bolge_kod}]   {yil}: {len(satirlar)} hafta ({time.time() - t0:.1f} sn)")
         gee_df = pd.DataFrame(tum_satirlar)
@@ -290,64 +294,36 @@ def tek_bolge_cek(bolge_kod, bolge_bilgi, force=False):
     return feature, df_temiz
 
 
-def ana_veri_cek(force=False, max_workers=3, sadece_bolge=None):
-    print("=" * 75)
-    print("KarİZ — 7 BÖLGE GERÇEK UYDU VE HİDROLOJİK VERİ TOPLAMA")
-    print("=" * 75)
-    ee.Initialize(project=GEE_PROJE_ID)
-
-    hedef_bolgeler = {sadece_bolge: BOLGELER[sadece_bolge]} if sadece_bolge else BOLGELER
+def birlestir_mevcut_bolgeler():
+    """Diskte mevcut olan bölge GeoJSON ve CSV dosyalarından birleşik 7-bölge çıktılarını derler."""
     ozellikler = []
     tum_df_list = []
+    for kod in BOLGELER:
+        gj = os.path.join(BOLGE_HAM_DIZINI, f'{kod}.geojson')
+        csv = os.path.join(BOLGE_ISLENMIS_DIZINI, f'{kod}_deney_verisi.csv')
+        if os.path.exists(gj):
+            with open(gj, 'r', encoding='utf-8') as f:
+                ozellikler.append((kod, json.load(f)))
+        if os.path.exists(csv):
+            tum_df_list.append(pd.read_csv(csv, encoding='utf-8-sig'))
 
-    with ThreadPoolExecutor(max_workers=max_workers) as executor:
-        futures = {
-            executor.submit(tek_bolge_cek, kod, bilgi, force): kod
-            for kod, bilgi in hedef_bolgeler.items()
+    if ozellikler:
+        fc = {
+            "type": "FeatureCollection",
+            "features": [feat for _, feat in ozellikler]
         }
-        for future in as_completed(futures):
-            kod = futures[future]
-            try:
-                feature, df_temiz = future.result()
-                ozellikler.append((kod, feature))
-                tum_df_list.append(df_temiz)
-            except Exception as e:
-                print(f"[HATA] {kod} islenirken hata olustu: {e}")
-                raise
-
-    # Eğer tek bölge çekildiyse bile tüm mevcut bölgelerden birleşik dosyaları derle
-    if sadece_bolge:
-        ozellikler = []
-        tum_df_list = []
-        for kod in BOLGELER:
-            gj = os.path.join(BOLGE_HAM_DIZINI, f'{kod}.geojson')
-            csv = os.path.join(BOLGE_ISLENMIS_DIZINI, f'{kod}_deney_verisi.csv')
-            if os.path.exists(gj):
-                with open(gj, 'r', encoding='utf-8') as f:
-                    ozellikler.append((kod, json.load(f)))
-            if os.path.exists(csv):
-                tum_df_list.append(pd.read_csv(csv, encoding='utf-8-sig'))
-    else:
-        # Sırayı BOLGELER sırasına göre düzelt
-        sira = {kod: i for i, kod in enumerate(BOLGELER.keys())}
-        ozellikler.sort(key=lambda x: sira.get(x[0], 99))
-
-    fc = {
-        "type": "FeatureCollection",
-        "features": [feat for _, feat in ozellikler]
-    }
-    with open(YEDI_BOLGE_GEOJSON_DOSYA, 'w', encoding='utf-8') as f:
-        json.dump(fc, f, ensure_ascii=False)
-    print(f"\nBirlesik 7 bolge GeoJSON kaydedildi: {YEDI_BOLGE_GEOJSON_DOSYA}")
+        with open(YEDI_BOLGE_GEOJSON_DOSYA, 'w', encoding='utf-8') as f:
+            json.dump(fc, f, ensure_ascii=False)
+        print(f"\nBirlesik GeoJSON kaydedildi ({len(ozellikler)} bolge): {YEDI_BOLGE_GEOJSON_DOSYA}")
 
     if tum_df_list:
         birlesik_df = pd.concat(tum_df_list, ignore_index=True)
         birlesik_df['tarih'] = pd.to_datetime(birlesik_df['tarih'])
         birlesik_df = birlesik_df.sort_values(['bolge', 'tarih']).reset_index(drop=True)
         birlesik_df.to_csv(YEDI_BOLGE_DENEY_VERISI_DOSYA, index=False, encoding='utf-8-sig')
-        print(f"Birlesik 7 bolge deney verisi: {YEDI_BOLGE_DENEY_VERISI_DOSYA} ({len(birlesik_df)} satir)")
+        print(f"Birlesik deney verisi ({birlesik_df['bolge'].nunique()} bolge, {len(birlesik_df)} satir): {YEDI_BOLGE_DENEY_VERISI_DOSYA}")
 
-        # Aylık kar zaman serisi özeti (7 bölge)
+        # Aylık kar zaman serisi özeti
         aylik = (birlesik_df.groupby(['bolge', 'bolge_adi', 'havza_adi', 'yil', 'ay'], as_index=False)
                  .agg({
                      'kar_orani': 'mean',
@@ -362,15 +338,37 @@ def ana_veri_cek(force=False, max_workers=3, sadece_bolge=None):
             's2_gecerli_oran': 'gecerli_piksel_orani'
         })
         aylik.to_csv(YEDI_BOLGE_KAR_ZAMAN_SERISI_DOSYA, index=False, encoding='utf-8-sig')
-        print(f"Birlesik 7 bolge aylik seri: {YEDI_BOLGE_KAR_ZAMAN_SERISI_DOSYA} ({len(aylik)} satir)")
+        print(f"Birlesik aylik seri ({len(aylik)} satir): {YEDI_BOLGE_KAR_ZAMAN_SERISI_DOSYA}")
 
-        # Geriye dönük uyumluluk: Doğu Anadolu aylık serisini kar_zaman_serisi.csv olarak da yaz
         dogu_aylik = aylik[aylik['bolge'] == 'dogu_anadolu'][
             ['yil', 'ay', 'kar_orani', 'era5_kar_orani', 'goruntu_sayisi', 'gecerli_piksel_orani', 'kar_alani_km2', 'tarih']
         ]
         if len(dogu_aylik) > 0:
             dogu_aylik.to_csv(KAR_ZAMAN_SERISI_DOSYA, index=False, encoding='utf-8-sig')
 
+
+def ana_veri_cek(force=False, max_workers=3, sadece_bolge=None):
+    print("=" * 75)
+    print("KarİZ — 7 BÖLGE GERÇEK UYDU VE HİDROLOJİK VERİ TOPLAMA")
+    print("=" * 75)
+    ee.Initialize(project=GEE_PROJE_ID)
+
+    hedef_bolgeler = {sadece_bolge: BOLGELER[sadece_bolge]} if sadece_bolge else BOLGELER
+
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        futures = {
+            executor.submit(tek_bolge_cek, kod, bilgi, force): kod
+            for kod, bilgi in hedef_bolgeler.items()
+        }
+        for future in as_completed(futures):
+            kod = futures[future]
+            try:
+                future.result()
+            except Exception as e:
+                print(f"[HATA] {kod} islenirken hata olustu: {e}")
+                raise
+
+    birlestir_mevcut_bolgeler()
     print("\nTAMAMLANDI!")
 
 
@@ -379,5 +377,9 @@ if __name__ == '__main__':
     parser.add_argument('--force', action='store_true', help='Mevcut dosyalari bastan cek')
     parser.add_argument('--workers', type=int, default=3, help='Paralel bolge sayisi')
     parser.add_argument('--bolge', type=str, default=None, help='Sadece tek bolge kodu cek')
+    parser.add_argument('--birlestir-only', action='store_true', help='Sadece mevcut bolge dosyalarini birlestir')
     args = parser.parse_args()
-    ana_veri_cek(force=args.force, max_workers=args.workers, sadece_bolge=args.bolge)
+    if args.birlestir_only:
+        birlestir_mevcut_bolgeler()
+    else:
+        ana_veri_cek(force=args.force, max_workers=args.workers, sadece_bolge=args.bolge)

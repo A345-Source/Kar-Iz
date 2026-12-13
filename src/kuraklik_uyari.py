@@ -384,4 +384,4 @@ if __name__ == "__main__":
     
     # Grafikler
     kuraklik_haritasi_grafigi(durum)
-    spi_zaman_serisi_grafigi(spi_df, 'Kizilirmak')
+    spi_zaman_serisi_grafigi(spi_df, 'dogu_anadolu')

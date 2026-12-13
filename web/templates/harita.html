@@ -132,7 +132,7 @@
                     <div class="bolge-mini-ad">{{ b.bolge_adi }}</div>
                     <div class="bolge-mini-havza">{{ b.havza_adi }} ({{ "{:,.0f}".format(b.alan_km2).replace(',', '.') }} km²)</div>
                     <div class="bolge-mini-val" id="kart-val-{{ kod }}">—</div>
-                    <div class="bolge-mini-meta" id="kart-meta-{{ kod }}">Yükleniyor...</div>
+                    <div class="bolge-mini-meta" id="kart-meta-{{ kod }}">Veri bekleniyor...</div>
                 </div>
                 {% endfor %}
             </div>
@@ -162,10 +162,14 @@ let secilenAy = 2;
 let leafletMap = null;
 let ndsiTileLayer = null;
 let havzaLayers = {};
+let havzaMeta = {};
 let tumHavzaGrup = null;
 let yillikChart = null;
 let aylikChart = null;
 let karZamanSerisi = null;
+let sonBolgeDetay = {};
+let canliTileVar = false;
+let aktifIstekNo = 0;
 
 document.addEventListener('DOMContentLoaded', function() {
     leafletMap = L.map('leafletMap').setView([39.1, 35.2], 6);
@@ -187,19 +191,22 @@ document.addEventListener('DOMContentLoaded', function() {
                         color: renk,
                         weight: 2.2,
                         fillColor: renk,
-                        fillOpacity: 0.06
+                        fillOpacity: 0.08
                     };
                 },
                 onEachFeature: function(feature, layer) {
                     const kod = feature.properties?.bolge_kod;
-                    const isim = feature.properties?.isim || kod;
+                    const isim = feature.properties?.isim || BOLGELER_META[kod]?.isim || kod;
                     const alan = feature.properties?.SUB_AREA || BOLGELER_META[kod]?.alan_km2 || 0;
                     if (kod) {
                         havzaLayers[kod] = layer;
+                        havzaMeta[kod] = { isim, alan };
                     }
                     layer.bindTooltip(`<strong>${isim}</strong><br>${Math.round(alan).toLocaleString('tr-TR')} km²`, { sticky: true });
                     layer.on('click', function() {
-                        if (kod) bolgeSec(kod);
+                        if (kod) {
+                            bolgeSec(secilenBolge === kod ? 'tumu' : kod);
+                        }
                     });
                     tumHavzaGrup.addLayer(layer);
                 }
@@ -207,6 +214,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (tumHavzaGrup.getLayers().length > 0) {
                 leafletMap.fitBounds(tumHavzaGrup.getBounds(), { padding: [20, 20] });
             }
+            poligonStilleriniGuncelle();
         });
 
     zamanSerisiYukle();
@@ -254,17 +262,7 @@ function bolgeSec(kod) {
         c.classList.toggle('selected', c.dataset.bolge === kod);
     });
 
-    // Harita poligon stillerini güncelle ve odaklan
-    Object.entries(havzaLayers).forEach(([k, layer]) => {
-        const renk = BOLGELER_META[k]?.renk || '#B45309';
-        const secili = (kod === 'tumu' || kod === k);
-        layer.setStyle({
-            color: renk,
-            weight: kod === k ? 3.2 : 2,
-            fillOpacity: secili ? 0.07 : 0.01,
-            opacity: secili ? 1.0 : 0.35
-        });
-    });
+    poligonStilleriniGuncelle();
 
     if (kod === 'tumu' && tumHavzaGrup && tumHavzaGrup.getLayers().length > 0) {
         leafletMap.fitBounds(tumHavzaGrup.getBounds(), { padding: [20, 20] });
@@ -275,15 +273,57 @@ function bolgeSec(kod) {
     zamanSerisiYukle();
 }
 
+function koropletRenk(yuzde) {
+    if (yuzde >= 50) return '#1E3A8A';
+    if (yuzde >= 25) return '#2563EB';
+    if (yuzde >= 10) return '#60A5FA';
+    if (yuzde >= 2)  return '#93C5FD';
+    return '#CBD5E1';
+}
+
+function poligonStilleriniGuncelle() {
+    Object.entries(havzaLayers).forEach(([k, layer]) => {
+        const metaRenk = BOLGELER_META[k]?.renk || '#B45309';
+        const secili = (secilenBolge === 'tumu' || secilenBolge === k);
+        const detay = sonBolgeDetay[k];
+        const yuzde = detay?.kar_orani_yuzde;
+
+        // Canlı GEE karosu yoksa arşiv Sentinel-2 kar yüzdesine göre koroplet dolgu uygula
+        let fillColor = metaRenk;
+        let fillOpacity = secili ? 0.08 : 0.02;
+        if (!canliTileVar && yuzde !== undefined && yuzde !== null) {
+            fillColor = koropletRenk(yuzde);
+            fillOpacity = secili ? (yuzde > 1 ? 0.55 : 0.18) : 0.06;
+        }
+
+        layer.setStyle({
+            color: metaRenk,
+            weight: secilenBolge === k ? 3.2 : 2,
+            fillColor: fillColor,
+            fillOpacity: fillOpacity,
+            opacity: secili ? 1.0 : 0.35
+        });
+
+        const meta = havzaMeta[k];
+        if (meta) {
+            let tip = `<strong>${meta.isim}</strong><br>${Math.round(meta.alan).toLocaleString('tr-TR')} km²`;
+            if (detay) {
+                tip += `<br>Kar: ${Math.round(detay.kar_alani_km2).toLocaleString('tr-TR')} km² (%${detay.kar_orani_yuzde})`;
+            }
+            layer.setTooltipContent(tip);
+        }
+    });
+}
+
 function zamanSerisiYukle() {
     fetch(`/api/zaman-serisi?bolge=${encodeURIComponent(secilenBolge)}`)
         .then(r => r.json())
         .then(veri => {
             karZamanSerisi = veri;
+            kartlariGuncelle(veri.bolge_karsilastirma || []);
             haritaGuncelle();
             yillikGrafiginiCiz();
             aylikGrafiginiCiz(secilenYil);
-            kartlariGuncelle(veri.bolge_karsilastirma || []);
         });
 }
 
@@ -307,11 +347,12 @@ function haritaGuncelle() {
         ? '7 Bölge Toplam Kar Alanı'
         : `${BOLGELER_META[secilenBolge]?.bolge_adi} (${BOLGELER_META[secilenBolge]?.havza_adi})`;
 
-    // Aylık CSV ortalamasını hızlı göster
+    // Aylık CSV ortalamasını hızlı göster (veri yoksa temizle)
     const toplamAlan = secilenBolge === 'tumu'
         ? Object.values(BOLGELER_META).reduce((s, b) => s + b.alan_km2, 0)
         : (BOLGELER_META[secilenBolge]?.alan_km2 || 22703.9);
 
+    let onizlemeBulundu = false;
     if (karZamanSerisi && karZamanSerisi.tarihler) {
         const hedefPrefix = `${secilenYil}-${String(secilenAy).padStart(2, '0')}`;
         const degerler = [];
@@ -322,42 +363,67 @@ function haritaGuncelle() {
             const ort = degerler.reduce((a, b) => a + b, 0) / degerler.length;
             document.getElementById('karAlaniDeger').textContent = Math.round(ort).toLocaleString('tr-TR');
             document.getElementById('karOrani').textContent = `%${((ort / toplamAlan) * 100).toFixed(1)}`;
+            onizlemeBulundu = true;
         }
     }
+    if (!onizlemeBulundu) {
+        document.getElementById('karAlaniDeger').textContent = '—';
+        document.getElementById('karOrani').textContent = '—';
+    }
+    document.getElementById('goruntuSayisi').textContent = '—';
 
+    const istekNo = ++aktifIstekNo;
     document.getElementById('mapStatus').innerHTML = '<span class="status-dot loading"></span><span>Sentinel-2 Katmanı Yükleniyor...</span>';
 
     fetch(`/api/ndsi-tile?bolge=${encodeURIComponent(secilenBolge)}&yil=${secilenYil}&ay=${secilenAy}`)
         .then(r => r.json())
         .then(data => {
+            if (istekNo !== aktifIstekNo) return;
+
             if (ndsiTileLayer) {
                 leafletMap.removeLayer(ndsiTileLayer);
                 ndsiTileLayer = null;
             }
+
+            if (data.bolge_detay && Object.keys(data.bolge_detay).length > 0) {
+                sonBolgeDetay = data.bolge_detay;
+            }
+
+            if (data.kar_alani_km2 !== null && data.kar_alani_km2 !== undefined) {
+                document.getElementById('karAlaniDeger').textContent = data.kar_alani_km2.toLocaleString('tr-TR');
+                document.getElementById('karOrani').textContent = `%${data.kar_orani_yuzde}`;
+            }
+
+            if (data.bolge_detay && Object.keys(data.bolge_detay).length > 0) {
+                const kaynakEtiket = data.tile_url ? 'Canlı S2' : 'Arşiv S2';
+                Object.entries(data.bolge_detay).forEach(([k, info]) => {
+                    const vEl = document.getElementById(`kart-val-${k}`);
+                    const mEl = document.getElementById(`kart-meta-${k}`);
+                    if (vEl) vEl.textContent = `${info.kar_alani_km2.toLocaleString('tr-TR')} km²`;
+                    if (mEl) mEl.textContent = `${ayAdlari[secilenAy]} ${secilenYil} ${kaynakEtiket}: %${info.kar_orani_yuzde}`;
+                });
+            }
+
             if (data.tile_url) {
+                canliTileVar = true;
                 ndsiTileLayer = L.tileLayer(data.tile_url, { opacity: 0.78 }).addTo(leafletMap);
                 document.getElementById('goruntuSayisi').textContent = `${data.goruntu_sayisi} sahne`;
                 document.getElementById('mapStatus').innerHTML = '<span class="status-dot active"></span><span>Canlı Sentinel-2 Katmanı Yüklendi</span>';
-
-                if (data.kar_alani_km2 !== null && data.kar_alani_km2 !== undefined) {
-                    document.getElementById('karAlaniDeger').textContent = data.kar_alani_km2.toLocaleString('tr-TR');
-                    document.getElementById('karOrani').textContent = `%${data.kar_orani_yuzde}`;
-                }
-                if (data.bolge_detay && Object.keys(data.bolge_detay).length > 0) {
-                    Object.entries(data.bolge_detay).forEach(([k, info]) => {
-                        const vEl = document.getElementById(`kart-val-${k}`);
-                        const mEl = document.getElementById(`kart-meta-${k}`);
-                        if (vEl) vEl.textContent = `${info.kar_alani_km2.toLocaleString('tr-TR')} km²`;
-                        if (mEl) mEl.textContent = `${ayAdlari[secilenAy]} ${secilenYil} Canlı S2: %${info.kar_orani_yuzde}`;
-                    });
-                }
             } else {
-                document.getElementById('goruntuSayisi').textContent = '0 sahne';
-                document.getElementById('mapStatus').innerHTML = '<span class="status-dot"></span><span>Görüntü yok veya GEE hatası</span>';
+                canliTileVar = false;
+                document.getElementById('goruntuSayisi').textContent = data.goruntu_sayisi ? `${data.goruntu_sayisi} sahne` : '0 sahne';
+                const durumMesaj = data.mesaj
+                    ? data.mesaj
+                    : (data.yerel_yedek ? 'GEE bağlantısı yok — Arşiv S2 koroplet katmanı' : 'Görüntü yok');
+                document.getElementById('mapStatus').innerHTML = `<span class="status-dot"></span><span>${durumMesaj}</span>`;
             }
+            poligonStilleriniGuncelle();
         })
         .catch(() => {
+            if (istekNo !== aktifIstekNo) return;
+            canliTileVar = false;
             document.getElementById('mapStatus').innerHTML = '<span class="status-dot"></span><span>Katman yüklenemedi</span>';
+            poligonStilleriniGuncelle();
         });
 }
 

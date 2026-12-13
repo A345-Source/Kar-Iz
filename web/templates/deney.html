@@ -209,7 +209,7 @@ function deneyYukle(bolge) {
             }
 
             const m = veri.metrikler;
-            if (!m || !m.model_A_kar_yok) return;
+            if (!m || !m.model_A_kar_yok) { document.getElementById('veriKaynakBaslik').textContent = `${bolge} için deney verisi henüz üretilmedi`; return; }
 
             document.getElementById('veriKaynakBaslik').textContent = `${m.isim} — Veri Kaynakları ve Doğrulama`;
             document.getElementById('seciliHavzaMeta').textContent = m.veri_kaynaklari?.havza || '—';

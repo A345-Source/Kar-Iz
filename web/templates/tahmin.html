@@ -184,6 +184,7 @@ function bolgeSec(kod) {
         document.getElementById('karSlider').max = maks;
     }
 
+    if (!ozet && meta) { document.getElementById('modelOzetBaslik').textContent = `${meta.bolge_adi} — Model Henüz Eğitilmedi`; ['bilgiCorr','bilgiMaeA','bilgiMaeB','bilgiNseB'].forEach(id => document.getElementById(id).textContent = '—'); }
     if (ozet) {
         const g = ozet.varsayilan_girdiler || {};
         if (g.akis_t !== undefined) document.getElementById('akisT').value = g.akis_t;

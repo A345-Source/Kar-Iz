@@ -275,13 +275,20 @@ def deney_yurut():
 
     bolge_sonuclari = {}
     for kod, bilgi in BOLGELER.items():
+        veri_dosyasi = os.path.join(BOLGE_ISLENMIS_DIZINI, f'{kod}_deney_verisi.csv')
+        if not os.path.exists(veri_dosyasi):
+            print(f"[UYARI] {kod} icin deney verisi henuz yok, atlaniyor: {veri_dosyasi}")
+            continue
         bolge_sonuclari[kod] = tek_bolge_deney_yurut(kod, bilgi)
+
+    if not bolge_sonuclari:
+        raise FileNotFoundError("Hicbir bolge icin deney verisi bulunamadi!")
 
     tum_sonuc = {
         'bolgeler': bolge_sonuclari,
         'ozet': {
             'bolge_sayisi': len(bolge_sonuclari),
-            'toplam_alan_km2': round(sum(b['alan_km2'] for b in BOLGELER.values()), 1),
+            'toplam_alan_km2': round(sum(BOLGELER[k]['alan_km2'] for k in bolge_sonuclari), 1),
             'toplam_goruntu': sum(v['veri_kaynaklari']['toplam_goruntu_sayisi'] for v in bolge_sonuclari.values()),
             'ort_s2_era5_r': round(float(np.mean([v['veri_kaynaklari']['s2_era5_kar_korelasyonu'] for v in bolge_sonuclari.values()])), 3),
             'ort_ridge_b_nse': round(float(np.mean([v['ridge_B_kar_var']['NSE'] for v in bolge_sonuclari.values()])), 3),
@@ -302,7 +309,7 @@ def deney_yurut():
                 json.dump(bolge_sonuclari['dogu_anadolu'], f, ensure_ascii=False, indent=2)
 
     print("=" * 85)
-    print(f"7 Bolge sonuc dosyasi kaydedildi: {YEDI_BOLGE_DENEY_SONUC_DOSYA}")
+    print(f"Sonuc dosyasi kaydedildi ({len(bolge_sonuclari)}/{len(BOLGELER)} bolge): {YEDI_BOLGE_DENEY_SONUC_DOSYA}")
     return tum_sonuc
 
 

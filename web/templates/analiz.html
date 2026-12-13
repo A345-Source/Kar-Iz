@@ -150,7 +150,7 @@ function veriYukle() {
     fetch(`/api/zaman-serisi?bolge=${encodeURIComponent(secilenBolge)}`)
         .then(r => r.json())
         .then(veri => {
-            if (!veri || !veri.kar_alani) return;
+            if (!veri || !veri.kar_alani || veri.kar_alani.length === 0) return;
             document.getElementById('trendBaslik').textContent = `${veri.bolge_baslik} — 2019–2026 Kar Örtüsü ve Eğilim`;
             document.getElementById('trendAltBaslik').textContent = `Alan: ${Math.round(veri.alan_km2).toLocaleString('tr-TR')} km² · ESA Sentinel-2 NDSI > 0.40`;
             istatistikleriHesapla(veri);

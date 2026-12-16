@@ -174,9 +174,37 @@ let aktifIstekNo = 0;
 document.addEventListener('DOMContentLoaded', function() {
     leafletMap = L.map('leafletMap').setView([39.1, 35.2], 6);
 
+<<<<<<< HEAD
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap contributors | ESA Sentinel-2 via GEE'
     }).addTo(leafletMap);
+=======
+    const acikGriKatman = L.layerGroup([
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Tiles &copy; Esri | ESA Sentinel-2 via GEE',
+            maxZoom: 16
+        }),
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+            maxZoom: 16
+        })
+    ]).addTo(leafletMap);
+
+    const osmKatman = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors | ESA Sentinel-2 via GEE',
+        maxZoom: 19
+    });
+
+    const topoKatman = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri | ESA Sentinel-2 via GEE',
+        maxZoom: 18
+    });
+
+    L.control.layers({
+        'Açık Gri (Varsayılan)': acikGriKatman,
+        'OpenStreetMap': osmKatman,
+        'Topografya (Esri)': topoKatman
+    }, null, { position: 'topright' }).addTo(leafletMap);
+>>>>>>> ee5d2e3fe6d5f617deb3a388586126efd57b091f
 
     // Tüm 7 HydroSHEDS havza sınırını yükle ve tıklanabilir yap
     fetch('/api/havza-geojson?bolge=tumu')

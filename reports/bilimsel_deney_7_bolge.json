@@ -57,57 +57,166 @@
         "PBIAS": -0.79
       },
       "model_A_kar_yok": {
-        "MAE": 17.34,
-        "RMSE": 28.98,
-        "R2": 0.886,
-        "NSE": 0.886,
-        "PBIAS": -4.02
+        "MAE": 17.29,
+        "RMSE": 28.83,
+        "R2": 0.887,
+        "NSE": 0.887,
+        "PBIAS": -3.97
       },
       "model_B_kar_var": {
-        "MAE": 15.02,
-        "RMSE": 23.63,
-        "R2": 0.924,
-        "NSE": 0.924,
-        "PBIAS": 3.69
+        "MAE": 15.0,
+        "RMSE": 23.45,
+        "R2": 0.925,
+        "NSE": 0.925,
+        "PBIAS": 3.59
       },
-      "iyilesme_yuzdesi_genel": 13.38,
+      "iyilesme_yuzdesi_genel": 13.24,
       "iyilesme_yuzdesi_ridge": 6.53,
-      "iyilesme_yuzdesi_bahar": 4.2,
-      "iyilesme_yuzdesi_kis": 32.83,
+      "iyilesme_yuzdesi_bahar": 4.85,
+      "iyilesme_yuzdesi_kis": 31.45,
       "mevsimsel": {
         "ilkbahar_erime": {
-          "MAE_A": 32.3,
-          "MAE_B": 30.94,
-          "MAE_fark_m3s": 1.36,
-          "MAE_iyilesme_yuzde": 4.2,
-          "RMSE_A": 43.68,
-          "RMSE_B": 38.76,
-          "RMSE_iyilesme_yuzde": 11.27,
+          "MAE_A": 32.23,
+          "MAE_B": 30.67,
+          "MAE_fark_m3s": 1.56,
+          "MAE_iyilesme_yuzde": 4.85,
+          "RMSE_A": 43.39,
+          "RMSE_B": 38.15,
+          "RMSE_iyilesme_yuzde": 12.08,
           "n": 52
         },
         "kis_birikim": {
-          "MAE_A": 13.76,
-          "MAE_B": 9.24,
-          "MAE_fark_m3s": 4.52,
-          "MAE_iyilesme_yuzde": 32.83,
-          "RMSE_A": 23.29,
-          "RMSE_B": 15.12,
-          "RMSE_iyilesme_yuzde": 35.06,
+          "MAE_A": 13.84,
+          "MAE_B": 9.49,
+          "MAE_fark_m3s": 4.35,
+          "MAE_iyilesme_yuzde": 31.45,
+          "RMSE_A": 23.23,
+          "RMSE_B": 15.46,
+          "RMSE_iyilesme_yuzde": 33.45,
           "n": 51
         },
         "yaz_sonbahar": {
-          "MAE_A": 11.62,
-          "MAE_B": 9.89,
-          "MAE_fark_m3s": 1.73,
-          "MAE_iyilesme_yuzde": 14.87,
-          "RMSE_A": 21.26,
-          "RMSE_B": 15.76,
-          "RMSE_iyilesme_yuzde": 25.84,
+          "MAE_A": 11.51,
+          "MAE_B": 9.86,
+          "MAE_fark_m3s": 1.65,
+          "MAE_iyilesme_yuzde": 14.32,
+          "RMSE_A": 21.18,
+          "RMSE_B": 15.79,
+          "RMSE_iyilesme_yuzde": 25.46,
           "n": 104
         }
       },
       "egitim_ornek_sayisi": 210,
       "test_ornek_sayisi": 207
+    },
+    "ic_anadolu": {
+      "bolge_kod": "ic_anadolu",
+      "bolge_adi": "İç Anadolu",
+      "havza_adi": "Yukarı Kızılırmak",
+      "isim": "İç Anadolu — Yukarı Kızılırmak",
+      "kesit": "Sivas / Yamula",
+      "alan_km2": 34175.7,
+      "renk": "#B45309",
+      "veri_kaynaklari": {
+        "uydu": "ESA Sentinel-2 L2A (COPERNICUS/S2_SR_HARMONIZED) via GEE",
+        "meteoroloji": "ECMWF ERA5-Land Daily Aggregated via GEE",
+        "akis": "Copernicus CEMS GloFAS v4 Reanaliz (Sivas / Yamula 39.73N, 37.02E)",
+        "havza": "WWF/HydroSHEDS Level-6 (HYBAS_ID 2060636260, 34175.7 km2)",
+        "veri_turu": "GERCEK UYDU VE REANALIZ VERISI (Sentetik degildir)",
+        "egitim_donemi": "2019-01-15 / 2022-12-31 (n=210)",
+        "test_donemi": "2023-01-01 / 2026-12-03 (n=208)",
+        "s2_era5_kar_korelasyonu": 0.918,
+        "s2_gecerli_hafta_yuzdesi": 93.3,
+        "toplam_goruntu_sayisi": 19139
+      },
+      "akis_esikleri": {
+        "q10": 8.1,
+        "q20": 9.8,
+        "q50": 12.4,
+        "q90": 45.2
+      },
+      "varsayilan_girdiler": {
+        "akis_t": 45.4,
+        "akis_lag1": 23.9,
+        "akis_lag2": 12.3,
+        "sicaklik": 5.9,
+        "yagis": 13.7,
+        "kar_alani": 3337.0,
+        "kar_degisim_7g": -3525.0
+      },
+      "baseline": {
+        "MAE": 11.18,
+        "RMSE": 22.32,
+        "R2": 0.2,
+        "NSE": 0.2,
+        "PBIAS": -1.86
+      },
+      "ridge_A_kar_yok": {
+        "MAE": 9.4,
+        "RMSE": 19.06,
+        "R2": 0.417,
+        "NSE": 0.417,
+        "PBIAS": 12.17
+      },
+      "ridge_B_kar_var": {
+        "MAE": 8.9,
+        "RMSE": 18.59,
+        "R2": 0.445,
+        "NSE": 0.445,
+        "PBIAS": 13.38
+      },
+      "model_A_kar_yok": {
+        "MAE": 8.74,
+        "RMSE": 18.13,
+        "R2": 0.472,
+        "NSE": 0.472,
+        "PBIAS": 9.7
+      },
+      "model_B_kar_var": {
+        "MAE": 7.27,
+        "RMSE": 17.04,
+        "R2": 0.534,
+        "NSE": 0.534,
+        "PBIAS": 16.73
+      },
+      "iyilesme_yuzdesi_genel": 16.82,
+      "iyilesme_yuzdesi_ridge": 5.32,
+      "iyilesme_yuzdesi_bahar": 10.65,
+      "iyilesme_yuzdesi_kis": 31.57,
+      "mevsimsel": {
+        "ilkbahar_erime": {
+          "MAE_A": 21.46,
+          "MAE_B": 19.18,
+          "MAE_fark_m3s": 2.29,
+          "MAE_iyilesme_yuzde": 10.65,
+          "RMSE_A": 33.08,
+          "RMSE_B": 31.69,
+          "RMSE_iyilesme_yuzde": 4.21,
+          "n": 52
+        },
+        "kis_birikim": {
+          "MAE_A": 7.43,
+          "MAE_B": 5.08,
+          "MAE_fark_m3s": 2.34,
+          "MAE_iyilesme_yuzde": 31.57,
+          "RMSE_A": 12.4,
+          "RMSE_B": 10.43,
+          "RMSE_iyilesme_yuzde": 15.88,
+          "n": 52
+        },
+        "yaz_sonbahar": {
+          "MAE_A": 3.04,
+          "MAE_B": 2.42,
+          "MAE_fark_m3s": 0.62,
+          "MAE_iyilesme_yuzde": 20.48,
+          "RMSE_A": 5.76,
+          "RMSE_B": 4.88,
+          "RMSE_iyilesme_yuzde": 15.34,
+          "n": 104
+        }
+      },
+      "egitim_ornek_sayisi": 210,
+      "test_ornek_sayisi": 208
     },
     "karadeniz": {
       "bolge_kod": "karadeniz",
@@ -166,52 +275,52 @@
         "PBIAS": 3.18
       },
       "model_A_kar_yok": {
-        "MAE": 29.25,
-        "RMSE": 45.46,
-        "R2": 0.874,
-        "NSE": 0.874,
-        "PBIAS": 5.96
+        "MAE": 28.98,
+        "RMSE": 45.18,
+        "R2": 0.876,
+        "NSE": 0.876,
+        "PBIAS": 5.91
       },
       "model_B_kar_var": {
-        "MAE": 25.23,
-        "RMSE": 40.08,
+        "MAE": 25.29,
+        "RMSE": 40.23,
         "R2": 0.902,
         "NSE": 0.902,
-        "PBIAS": 7.2
+        "PBIAS": 7.22
       },
-      "iyilesme_yuzdesi_genel": 13.74,
+      "iyilesme_yuzdesi_genel": 12.73,
       "iyilesme_yuzdesi_ridge": 17.34,
-      "iyilesme_yuzdesi_bahar": 15.28,
-      "iyilesme_yuzdesi_kis": 12.79,
+      "iyilesme_yuzdesi_bahar": 15.14,
+      "iyilesme_yuzdesi_kis": 11.41,
       "mevsimsel": {
         "ilkbahar_erime": {
-          "MAE_A": 55.73,
-          "MAE_B": 47.22,
-          "MAE_fark_m3s": 8.52,
-          "MAE_iyilesme_yuzde": 15.28,
-          "RMSE_A": 73.66,
-          "RMSE_B": 63.33,
-          "RMSE_iyilesme_yuzde": 14.02,
+          "MAE_A": 55.69,
+          "MAE_B": 47.26,
+          "MAE_fark_m3s": 8.43,
+          "MAE_iyilesme_yuzde": 15.14,
+          "RMSE_A": 73.77,
+          "RMSE_B": 63.54,
+          "RMSE_iyilesme_yuzde": 13.86,
           "n": 52
         },
         "kis_birikim": {
-          "MAE_A": 16.83,
-          "MAE_B": 14.68,
-          "MAE_fark_m3s": 2.15,
-          "MAE_iyilesme_yuzde": 12.79,
-          "RMSE_A": 21.66,
-          "RMSE_B": 19.24,
-          "RMSE_iyilesme_yuzde": 11.18,
+          "MAE_A": 16.55,
+          "MAE_B": 14.66,
+          "MAE_fark_m3s": 1.89,
+          "MAE_iyilesme_yuzde": 11.41,
+          "RMSE_A": 21.18,
+          "RMSE_B": 19.29,
+          "RMSE_iyilesme_yuzde": 8.95,
           "n": 51
         },
         "yaz_sonbahar": {
-          "MAE_A": 22.1,
-          "MAE_B": 19.41,
-          "MAE_fark_m3s": 2.68,
-          "MAE_iyilesme_yuzde": 12.14,
-          "RMSE_A": 34.21,
-          "RMSE_B": 31.79,
-          "RMSE_iyilesme_yuzde": 7.07,
+          "MAE_A": 21.72,
+          "MAE_B": 19.51,
+          "MAE_fark_m3s": 2.22,
+          "MAE_iyilesme_yuzde": 10.2,
+          "RMSE_A": 33.51,
+          "RMSE_B": 31.94,
+          "RMSE_iyilesme_yuzde": 4.67,
           "n": 104
         }
       },
@@ -275,52 +384,52 @@
         "PBIAS": -22.09
       },
       "model_A_kar_yok": {
-        "MAE": 12.94,
-        "RMSE": 21.08,
-        "R2": 0.815,
-        "NSE": 0.815,
-        "PBIAS": -14.6
+        "MAE": 12.87,
+        "RMSE": 21.0,
+        "R2": 0.817,
+        "NSE": 0.817,
+        "PBIAS": -14.4
       },
       "model_B_kar_var": {
-        "MAE": 14.18,
-        "RMSE": 22.17,
-        "R2": 0.796,
-        "NSE": 0.796,
-        "PBIAS": -16.74
+        "MAE": 14.25,
+        "RMSE": 22.22,
+        "R2": 0.795,
+        "NSE": 0.795,
+        "PBIAS": -16.86
       },
-      "iyilesme_yuzdesi_genel": -9.58,
+      "iyilesme_yuzdesi_genel": -10.72,
       "iyilesme_yuzdesi_ridge": -24.57,
-      "iyilesme_yuzdesi_bahar": -19.64,
-      "iyilesme_yuzdesi_kis": -16.81,
+      "iyilesme_yuzdesi_bahar": -21.27,
+      "iyilesme_yuzdesi_kis": -20.46,
       "mevsimsel": {
         "ilkbahar_erime": {
-          "MAE_A": 17.16,
-          "MAE_B": 20.53,
-          "MAE_fark_m3s": -3.37,
-          "MAE_iyilesme_yuzde": -19.64,
-          "RMSE_A": 30.88,
-          "RMSE_B": 33.16,
-          "RMSE_iyilesme_yuzde": -7.4,
+          "MAE_A": 17.19,
+          "MAE_B": 20.84,
+          "MAE_fark_m3s": -3.65,
+          "MAE_iyilesme_yuzde": -21.27,
+          "RMSE_A": 30.77,
+          "RMSE_B": 33.39,
+          "RMSE_iyilesme_yuzde": -8.49,
           "n": 52
         },
         "kis_birikim": {
-          "MAE_A": 12.23,
-          "MAE_B": 14.29,
-          "MAE_fark_m3s": -2.06,
-          "MAE_iyilesme_yuzde": -16.81,
-          "RMSE_A": 17.82,
-          "RMSE_B": 20.17,
-          "RMSE_iyilesme_yuzde": -13.18,
+          "MAE_A": 11.98,
+          "MAE_B": 14.43,
+          "MAE_fark_m3s": -2.45,
+          "MAE_iyilesme_yuzde": -20.46,
+          "RMSE_A": 17.77,
+          "RMSE_B": 20.08,
+          "RMSE_iyilesme_yuzde": -13.03,
           "n": 51
         },
         "yaz_sonbahar": {
-          "MAE_A": 11.19,
-          "MAE_B": 10.95,
-          "MAE_fark_m3s": 0.23,
-          "MAE_iyilesme_yuzde": 2.08,
-          "RMSE_A": 15.87,
-          "RMSE_B": 15.14,
-          "RMSE_iyilesme_yuzde": 4.6,
+          "MAE_A": 11.15,
+          "MAE_B": 10.86,
+          "MAE_fark_m3s": 0.29,
+          "MAE_iyilesme_yuzde": 2.59,
+          "RMSE_A": 15.79,
+          "RMSE_B": 15.08,
+          "RMSE_iyilesme_yuzde": 4.52,
           "n": 104
         }
       },
@@ -384,52 +493,52 @@
         "PBIAS": 4.82
       },
       "model_A_kar_yok": {
-        "MAE": 5.71,
+        "MAE": 5.72,
         "RMSE": 15.54,
-        "R2": 0.507,
-        "NSE": 0.507,
+        "R2": 0.506,
+        "NSE": 0.506,
         "PBIAS": 22.26
       },
       "model_B_kar_var": {
-        "MAE": 6.31,
-        "RMSE": 16.75,
+        "MAE": 6.3,
+        "RMSE": 16.74,
         "R2": 0.427,
         "NSE": 0.427,
-        "PBIAS": 26.15
+        "PBIAS": 26.07
       },
-      "iyilesme_yuzdesi_genel": -10.51,
+      "iyilesme_yuzdesi_genel": -10.14,
       "iyilesme_yuzdesi_ridge": 0.71,
-      "iyilesme_yuzdesi_bahar": -10.71,
-      "iyilesme_yuzdesi_kis": -11.78,
+      "iyilesme_yuzdesi_bahar": -10.53,
+      "iyilesme_yuzdesi_kis": -11.13,
       "mevsimsel": {
         "ilkbahar_erime": {
-          "MAE_A": 10.9,
-          "MAE_B": 12.07,
-          "MAE_fark_m3s": -1.17,
-          "MAE_iyilesme_yuzde": -10.71,
+          "MAE_A": 10.91,
+          "MAE_B": 12.06,
+          "MAE_fark_m3s": -1.15,
+          "MAE_iyilesme_yuzde": -10.53,
           "RMSE_A": 23.64,
-          "RMSE_B": 25.31,
-          "RMSE_iyilesme_yuzde": -7.08,
+          "RMSE_B": 25.3,
+          "RMSE_iyilesme_yuzde": -7.04,
           "n": 52
         },
         "kis_birikim": {
-          "MAE_A": 7.84,
-          "MAE_B": 8.76,
-          "MAE_fark_m3s": -0.92,
-          "MAE_iyilesme_yuzde": -11.78,
-          "RMSE_A": 19.26,
-          "RMSE_B": 20.73,
-          "RMSE_iyilesme_yuzde": -7.6,
+          "MAE_A": 7.87,
+          "MAE_B": 8.75,
+          "MAE_fark_m3s": -0.88,
+          "MAE_iyilesme_yuzde": -11.13,
+          "RMSE_A": 19.27,
+          "RMSE_B": 20.71,
+          "RMSE_iyilesme_yuzde": -7.47,
           "n": 51
         },
         "yaz_sonbahar": {
-          "MAE_A": 2.07,
+          "MAE_A": 2.08,
           "MAE_B": 2.22,
-          "MAE_fark_m3s": -0.15,
-          "MAE_iyilesme_yuzde": -7.45,
-          "RMSE_A": 4.39,
-          "RMSE_B": 5.24,
-          "RMSE_iyilesme_yuzde": -19.59,
+          "MAE_fark_m3s": -0.14,
+          "MAE_iyilesme_yuzde": -6.96,
+          "RMSE_A": 4.38,
+          "RMSE_B": 5.25,
+          "RMSE_iyilesme_yuzde": -19.83,
           "n": 104
         }
       },
@@ -493,11 +602,11 @@
         "PBIAS": 3.81
       },
       "model_A_kar_yok": {
-        "MAE": 22.32,
+        "MAE": 22.33,
         "RMSE": 39.98,
         "R2": 0.892,
         "NSE": 0.892,
-        "PBIAS": 6.07
+        "PBIAS": 6.09
       },
       "model_B_kar_var": {
         "MAE": 22.38,
@@ -506,39 +615,39 @@
         "NSE": 0.884,
         "PBIAS": 8.01
       },
-      "iyilesme_yuzdesi_genel": -0.27,
+      "iyilesme_yuzdesi_genel": -0.22,
       "iyilesme_yuzdesi_ridge": -2.64,
-      "iyilesme_yuzdesi_bahar": -6.56,
-      "iyilesme_yuzdesi_kis": 0.49,
+      "iyilesme_yuzdesi_bahar": -6.39,
+      "iyilesme_yuzdesi_kis": 0.21,
       "mevsimsel": {
         "ilkbahar_erime": {
-          "MAE_A": 32.17,
-          "MAE_B": 34.27,
-          "MAE_fark_m3s": -2.11,
-          "MAE_iyilesme_yuzde": -6.56,
-          "RMSE_A": 60.26,
+          "MAE_A": 32.22,
+          "MAE_B": 34.28,
+          "MAE_fark_m3s": -2.06,
+          "MAE_iyilesme_yuzde": -6.39,
+          "RMSE_A": 60.25,
           "RMSE_B": 63.44,
-          "RMSE_iyilesme_yuzde": -5.28,
+          "RMSE_iyilesme_yuzde": -5.29,
           "n": 52
         },
         "kis_birikim": {
-          "MAE_A": 26.73,
+          "MAE_A": 26.65,
           "MAE_B": 26.6,
-          "MAE_fark_m3s": 0.13,
-          "MAE_iyilesme_yuzde": 0.49,
-          "RMSE_A": 38.71,
+          "MAE_fark_m3s": 0.06,
+          "MAE_iyilesme_yuzde": 0.21,
+          "RMSE_A": 38.66,
           "RMSE_B": 39.91,
-          "RMSE_iyilesme_yuzde": -3.09,
+          "RMSE_iyilesme_yuzde": -3.23,
           "n": 51
         },
         "yaz_sonbahar": {
-          "MAE_A": 15.23,
+          "MAE_A": 15.26,
           "MAE_B": 14.36,
-          "MAE_fark_m3s": 0.87,
-          "MAE_iyilesme_yuzde": 5.7,
-          "RMSE_A": 25.11,
+          "MAE_fark_m3s": 0.9,
+          "MAE_iyilesme_yuzde": 5.88,
+          "RMSE_A": 25.18,
           "RMSE_B": 24.79,
-          "RMSE_iyilesme_yuzde": 1.27,
+          "RMSE_iyilesme_yuzde": 1.55,
           "n": 104
         }
       },
@@ -602,52 +711,52 @@
         "PBIAS": -15.26
       },
       "model_A_kar_yok": {
-        "MAE": 14.12,
-        "RMSE": 24.99,
+        "MAE": 14.07,
+        "RMSE": 25.02,
         "R2": 0.925,
         "NSE": 0.925,
-        "PBIAS": -9.9
+        "PBIAS": -9.78
       },
       "model_B_kar_var": {
-        "MAE": 13.41,
-        "RMSE": 24.86,
+        "MAE": 13.42,
+        "RMSE": 24.89,
         "R2": 0.926,
         "NSE": 0.926,
-        "PBIAS": -7.57
+        "PBIAS": -7.7
       },
-      "iyilesme_yuzdesi_genel": 5.03,
+      "iyilesme_yuzdesi_genel": 4.62,
       "iyilesme_yuzdesi_ridge": 5.42,
-      "iyilesme_yuzdesi_bahar": 10.64,
-      "iyilesme_yuzdesi_kis": 2.4,
+      "iyilesme_yuzdesi_bahar": 10.29,
+      "iyilesme_yuzdesi_kis": 1.01,
       "mevsimsel": {
         "ilkbahar_erime": {
-          "MAE_A": 23.4,
-          "MAE_B": 20.91,
-          "MAE_fark_m3s": 2.49,
-          "MAE_iyilesme_yuzde": 10.64,
-          "RMSE_A": 31.92,
-          "RMSE_B": 29.91,
-          "RMSE_iyilesme_yuzde": 6.29,
+          "MAE_A": 23.31,
+          "MAE_B": 20.92,
+          "MAE_fark_m3s": 2.4,
+          "MAE_iyilesme_yuzde": 10.29,
+          "RMSE_A": 31.81,
+          "RMSE_B": 29.9,
+          "RMSE_iyilesme_yuzde": 5.98,
           "n": 52
         },
         "kis_birikim": {
-          "MAE_A": 21.52,
-          "MAE_B": 21.0,
-          "MAE_fark_m3s": 0.52,
-          "MAE_iyilesme_yuzde": 2.4,
-          "RMSE_A": 32.54,
+          "MAE_A": 21.23,
+          "MAE_B": 21.01,
+          "MAE_fark_m3s": 0.21,
+          "MAE_iyilesme_yuzde": 1.01,
+          "RMSE_A": 32.62,
           "RMSE_B": 34.34,
-          "RMSE_iyilesme_yuzde": -5.54,
+          "RMSE_iyilesme_yuzde": -5.27,
           "n": 51
         },
         "yaz_sonbahar": {
-          "MAE_A": 5.86,
+          "MAE_A": 5.93,
           "MAE_B": 5.94,
-          "MAE_fark_m3s": -0.08,
-          "MAE_iyilesme_yuzde": -1.37,
-          "RMSE_A": 14.63,
-          "RMSE_B": 14.3,
-          "RMSE_iyilesme_yuzde": 2.22,
+          "MAE_fark_m3s": -0.01,
+          "MAE_iyilesme_yuzde": -0.23,
+          "RMSE_A": 14.76,
+          "RMSE_B": 14.42,
+          "RMSE_iyilesme_yuzde": 2.3,
           "n": 104
         }
       },
@@ -656,11 +765,11 @@
     }
   },
   "ozet": {
-    "bolge_sayisi": 6,
-    "toplam_alan_km2": 120626.5,
-    "toplam_goruntu": 58484,
-    "ort_s2_era5_r": 0.852,
-    "ort_ridge_b_nse": 0.863,
-    "ort_xgb_b_nse": 0.81
+    "bolge_sayisi": 7,
+    "toplam_alan_km2": 154802.2,
+    "toplam_goruntu": 77623,
+    "ort_s2_era5_r": 0.861,
+    "ort_ridge_b_nse": 0.803,
+    "ort_xgb_b_nse": 0.77
   }
 }

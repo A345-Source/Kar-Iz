@@ -21,7 +21,7 @@
                 {% for kod, b in bolgeler.items() %}
                 <button class="btn-bolge {% if kod == 'dogu_anadolu' %}active{% endif %}" data-bolge="{{ kod }}">
                     <span class="bolge-dot" style="background:{{ b.renk }};"></span>
-                    {{ b.bolge_adi }} ({{ b.havza_adi.split(' ')[0] }})
+                    {{ b.bolge_adi }} ({{ b.havza_adi.replace(' Havzası', '') }})
                 </button>
                 {% endfor %}
             </div>
@@ -59,6 +59,16 @@
                     </div>
                 </div>
 
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="oncekiT">Önceki hafta ort. sıcaklık (°C)</label>
+                        <input class="form-input" type="number" step="any" id="oncekiT">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="oncekiP">Önceki hafta yağış (mm)</label>
+                        <input class="form-input" type="number" min="0" step="any" id="oncekiP">
+                    </div>
+                </div>
                 <div class="form-divider">Sentinel-2 NDSI Kar Örtüsü (Model B İlave Girdisi)</div>
                 <div class="form-group">
                     <label class="form-label" for="karAlani">
@@ -90,6 +100,7 @@
                             <span id="sonucDegerB">—</span>
                             <span class="sonuc-birim">m³/s</span>
                         </div>
+                        <p class="chart-subtitle">Katkılar, Model B çıktısının model ortalamasından hangi yönde ayrıldığını gösterir.</p>
                         <div class="sonuc-yorum" id="sonucYorum">—</div>
                         <div class="sonuc-detay">
                             <div>
@@ -101,8 +112,8 @@
                                 <span class="detay-deger" id="sonucFark">—</span>
                             </div>
                             <div>
-                                <span class="detay-label">Tahmini Haftalık Hacim</span>
-                                <span class="detay-deger" id="haftalikHacim">—</span>
+                                <span class="detay-label">En güçlü üç katkı (m³/s)</span>
+                                <span class="detay-deger" id="katkilar">—</span>
                             </div>
                             <div>
                                 <span class="detay-label">Havza / Kesit</span>
@@ -169,6 +180,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
 function bolgeSec(kod) {
     secilenBolge = kod;
+    document.getElementById('sonucGosterim').classList.add('hidden');
+    document.getElementById('sonucBekleniyor').classList.remove('hidden');
     document.querySelectorAll('#tahminBolgeButtons .btn-bolge').forEach(b => {
         b.classList.toggle('active', b.dataset.bolge === kod);
     });
@@ -187,6 +200,8 @@ function bolgeSec(kod) {
     if (!ozet && meta) { document.getElementById('modelOzetBaslik').textContent = `${meta.bolge_adi} — Model Henüz Eğitilmedi`; ['bilgiCorr','bilgiMaeA','bilgiMaeB','bilgiNseB'].forEach(id => document.getElementById(id).textContent = '—'); }
     if (ozet) {
         const g = ozet.varsayilan_girdiler || {};
+        document.getElementById('oncekiT').value = g.onceki_sicaklik;
+        document.getElementById('oncekiP').value = g.onceki_yagis;
         if (g.akis_t !== undefined) document.getElementById('akisT').value = g.akis_t;
         if (g.akis_lag1 !== undefined) document.getElementById('akisLag1').value = g.akis_lag1;
         if (g.akis_lag2 !== undefined) document.getElementById('akisLag2').value = g.akis_lag2;
@@ -208,6 +223,13 @@ function bolgeSec(kod) {
 
 function tahminYap() {
     const btn = document.getElementById('tahminBtn');
+    const eksik = [...document.querySelectorAll('input[type=number]')].find(el =>
+        !Number.isFinite(el.valueAsNumber) || el.validity.rangeUnderflow || el.validity.rangeOverflow);
+    if (eksik) {
+        eksik.focus();
+        alert('Sayısal değerleri ve sınırları kontrol edin.');
+        return;
+    }
     btn.textContent = 'Hesaplanıyor...';
     btn.disabled = true;
 
@@ -221,8 +243,8 @@ function tahminYap() {
         akis_lag2: parseFloat(document.getElementById('akisLag2').value),
         sicaklik: sicaklik,
         yagis: yagis,
-        sicaklik_ort7: sicaklik,
-        yagis_toplam7: yagis,
+        sicaklik_ort7: (sicaklik + document.getElementById('oncekiT').valueAsNumber) / 2,
+        yagis_toplam7: yagis + document.getElementById('oncekiP').valueAsNumber,
         kar_alani: parseFloat(document.getElementById('karAlani').value),
         kar_degisim_7g: parseFloat(document.getElementById('karDegisim').value)
     };
@@ -234,6 +256,7 @@ function tahminYap() {
     })
     .then(r => r.json())
     .then(sonuc => {
+        if (veri.bolge !== secilenBolge) return;
         if (sonuc.hata) { alert('Hata: ' + sonuc.hata); return; }
         document.getElementById('sonucBekleniyor').classList.add('hidden');
         document.getElementById('sonucGosterim').classList.remove('hidden');
@@ -243,7 +266,8 @@ function tahminYap() {
         document.getElementById('sonucFark').textContent = `${sonuc.fark_m3s >= 0 ? '+' : ''}${sonuc.fark_m3s} m³/s`;
         document.getElementById('sonucYorum').textContent = sonuc.yorum;
         document.getElementById('sonucYorum').style.color = sonuc.renk;
-        document.getElementById('haftalikHacim').textContent = `${Math.round(sonuc.haftalik_hacim_m3).toLocaleString('tr-TR')} m³`;
+        document.getElementById('katkilar').innerText = sonuc.etkiler.slice(0, 3)
+            .map(e => e.ad + ' ' + e.deger.toLocaleString('tr-TR', {signDisplay:'always'})).join('\n');
         document.getElementById('sonucHavzaKesit').textContent = BOLGELER_META[secilenBolge]?.kesit || '—';
 
         const bolgeAd = BOLGELER_META[secilenBolge]?.bolge_adi || secilenBolge;
@@ -255,6 +279,7 @@ function tahminYap() {
         if (tahminGecmisi.length > 8) tahminGecmisi.shift();
         gecmisGrafiginiCiz();
     })
+    .catch(() => alert('Tahmin alınamadı. Bağlantıyı kontrol edin.'))
     .finally(() => {
         btn.textContent = '7 Günlük Tahmin Hesapla';
         btn.disabled = false;

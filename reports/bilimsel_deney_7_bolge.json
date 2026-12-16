@@ -14,100 +14,102 @@
         "akis": "Copernicus CEMS GloFAS v4 Reanaliz (Kemah 39.6N, 38.9E)",
         "havza": "WWF/HydroSHEDS Level-6 (HYBAS_ID 2060668190, 22703.9 km2)",
         "veri_turu": "GERCEK UYDU VE REANALIZ VERISI (Sentetik degildir)",
-        "egitim_donemi": "2019-01-15 / 2022-12-31 (n=210)",
-        "test_donemi": "2023-01-01 / 2026-11-26 (n=207)",
-        "s2_era5_kar_korelasyonu": 0.957,
+        "egitim_donemi": "2019-01-21 / 2022-12-23 (n=205)",
+        "test_donemi": "2023-01-07 / 2026-11-25 (n=203)",
+        "s2_era5_kar_korelasyonu": 0.958,
         "s2_gecerli_hafta_yuzdesi": 95.4,
-        "toplam_goruntu_sayisi": 12737
+        "toplam_goruntu_sayisi": 12479
       },
       "akis_esikleri": {
-        "q10": 8.6,
-        "q20": 12.9,
-        "q50": 35.0,
-        "q90": 208.8
+        "q10": 7.5,
+        "q20": 10.6,
+        "q50": 22.6,
+        "q90": 174.2
       },
       "varsayilan_girdiler": {
-        "akis_t": 79.1,
-        "akis_lag1": 41.1,
-        "akis_lag2": 60.5,
-        "sicaklik": 1.9,
-        "yagis": 14.8,
-        "kar_alani": 11456.0,
-        "kar_degisim_7g": -1845.0
+        "onceki_sicaklik": -0.75,
+        "onceki_yagis": 19.52,
+        "akis_t": 72.4,
+        "akis_lag1": 40.7,
+        "akis_lag2": 66.1,
+        "sicaklik": 1.3,
+        "yagis": 25.2,
+        "kar_alani": 13301.0,
+        "kar_degisim_7g": -3905.0
       },
       "baseline": {
-        "MAE": 21.21,
-        "RMSE": 34.19,
-        "R2": 0.841,
-        "NSE": 0.841,
-        "PBIAS": -0.18
+        "MAE": 17.87,
+        "RMSE": 29.36,
+        "R2": 0.885,
+        "NSE": 0.885,
+        "PBIAS": 0.52
       },
       "ridge_A_kar_yok": {
-        "MAE": 16.7,
-        "RMSE": 27.04,
-        "R2": 0.901,
-        "NSE": 0.901,
-        "PBIAS": -2.38
+        "MAE": 19.94,
+        "RMSE": 31.59,
+        "R2": 0.866,
+        "NSE": 0.866,
+        "PBIAS": 2.79
       },
       "ridge_B_kar_var": {
-        "MAE": 15.61,
-        "RMSE": 23.94,
-        "R2": 0.922,
-        "NSE": 0.922,
-        "PBIAS": -0.79
+        "MAE": 17.48,
+        "RMSE": 26.61,
+        "R2": 0.905,
+        "NSE": 0.905,
+        "PBIAS": 4.07
       },
       "model_A_kar_yok": {
-        "MAE": 17.29,
-        "RMSE": 28.83,
-        "R2": 0.887,
-        "NSE": 0.887,
-        "PBIAS": -3.97
+        "MAE": 20.71,
+        "RMSE": 33.71,
+        "R2": 0.848,
+        "NSE": 0.848,
+        "PBIAS": 2.73
       },
       "model_B_kar_var": {
-        "MAE": 15.0,
-        "RMSE": 23.45,
-        "R2": 0.925,
-        "NSE": 0.925,
-        "PBIAS": 3.59
+        "MAE": 18.0,
+        "RMSE": 29.21,
+        "R2": 0.886,
+        "NSE": 0.886,
+        "PBIAS": 8.25
       },
-      "iyilesme_yuzdesi_genel": 13.24,
-      "iyilesme_yuzdesi_ridge": 6.53,
-      "iyilesme_yuzdesi_bahar": 4.85,
-      "iyilesme_yuzdesi_kis": 31.45,
+      "iyilesme_yuzdesi_genel": 13.07,
+      "iyilesme_yuzdesi_ridge": 12.34,
+      "iyilesme_yuzdesi_bahar": 8.27,
+      "iyilesme_yuzdesi_kis": 19.26,
       "mevsimsel": {
         "ilkbahar_erime": {
-          "MAE_A": 32.23,
-          "MAE_B": 30.67,
-          "MAE_fark_m3s": 1.56,
-          "MAE_iyilesme_yuzde": 4.85,
-          "RMSE_A": 43.39,
-          "RMSE_B": 38.15,
-          "RMSE_iyilesme_yuzde": 12.08,
+          "MAE_A": 40.26,
+          "MAE_B": 36.93,
+          "MAE_fark_m3s": 3.33,
+          "MAE_iyilesme_yuzde": 8.27,
+          "RMSE_A": 51.86,
+          "RMSE_B": 47.98,
+          "RMSE_iyilesme_yuzde": 7.5,
           "n": 52
         },
         "kis_birikim": {
-          "MAE_A": 13.84,
-          "MAE_B": 9.49,
-          "MAE_fark_m3s": 4.35,
-          "MAE_iyilesme_yuzde": 31.45,
-          "RMSE_A": 23.23,
-          "RMSE_B": 15.46,
-          "RMSE_iyilesme_yuzde": 33.45,
-          "n": 51
+          "MAE_A": 16.12,
+          "MAE_B": 13.01,
+          "MAE_fark_m3s": 3.1,
+          "MAE_iyilesme_yuzde": 19.26,
+          "RMSE_A": 26.33,
+          "RMSE_B": 20.28,
+          "RMSE_iyilesme_yuzde": 22.97,
+          "n": 47
         },
         "yaz_sonbahar": {
-          "MAE_A": 11.51,
-          "MAE_B": 9.86,
-          "MAE_fark_m3s": 1.65,
-          "MAE_iyilesme_yuzde": 14.32,
-          "RMSE_A": 21.18,
-          "RMSE_B": 15.79,
-          "RMSE_iyilesme_yuzde": 25.46,
+          "MAE_A": 13.0,
+          "MAE_B": 10.79,
+          "MAE_fark_m3s": 2.21,
+          "MAE_iyilesme_yuzde": 17.03,
+          "RMSE_A": 23.67,
+          "RMSE_B": 18.13,
+          "RMSE_iyilesme_yuzde": 23.39,
           "n": 104
         }
       },
-      "egitim_ornek_sayisi": 210,
-      "test_ornek_sayisi": 207
+      "egitim_ornek_sayisi": 205,
+      "test_ornek_sayisi": 203
     },
     "ic_anadolu": {
       "bolge_kod": "ic_anadolu",
@@ -123,100 +125,102 @@
         "akis": "Copernicus CEMS GloFAS v4 Reanaliz (Sivas / Yamula 39.73N, 37.02E)",
         "havza": "WWF/HydroSHEDS Level-6 (HYBAS_ID 2060636260, 34175.7 km2)",
         "veri_turu": "GERCEK UYDU VE REANALIZ VERISI (Sentetik degildir)",
-        "egitim_donemi": "2019-01-15 / 2022-12-31 (n=210)",
-        "test_donemi": "2023-01-01 / 2026-12-03 (n=208)",
-        "s2_era5_kar_korelasyonu": 0.918,
-        "s2_gecerli_hafta_yuzdesi": 93.3,
-        "toplam_goruntu_sayisi": 19139
+        "egitim_donemi": "2019-01-21 / 2022-12-23 (n=205)",
+        "test_donemi": "2023-01-07 / 2026-12-02 (n=204)",
+        "s2_era5_kar_korelasyonu": 0.93,
+        "s2_gecerli_hafta_yuzdesi": 93.7,
+        "toplam_goruntu_sayisi": 18774
       },
       "akis_esikleri": {
-        "q10": 8.1,
-        "q20": 9.8,
-        "q50": 12.4,
-        "q90": 45.2
+        "q10": 7.7,
+        "q20": 8.3,
+        "q50": 10.8,
+        "q90": 28.6
       },
       "varsayilan_girdiler": {
-        "akis_t": 45.4,
-        "akis_lag1": 23.9,
+        "onceki_sicaklik": 3.1,
+        "onceki_yagis": 5.57,
+        "akis_t": 46.4,
+        "akis_lag1": 18.6,
         "akis_lag2": 12.3,
-        "sicaklik": 5.9,
-        "yagis": 13.7,
-        "kar_alani": 3337.0,
-        "kar_degisim_7g": -3525.0
+        "sicaklik": 4.6,
+        "yagis": 29.5,
+        "kar_alani": 6862.0,
+        "kar_degisim_7g": 0.0
       },
       "baseline": {
-        "MAE": 11.18,
-        "RMSE": 22.32,
-        "R2": 0.2,
-        "NSE": 0.2,
-        "PBIAS": -1.86
+        "MAE": 12.26,
+        "RMSE": 29.97,
+        "R2": -0.094,
+        "NSE": -0.094,
+        "PBIAS": 0.04
       },
       "ridge_A_kar_yok": {
-        "MAE": 9.4,
-        "RMSE": 19.06,
-        "R2": 0.417,
-        "NSE": 0.417,
-        "PBIAS": 12.17
+        "MAE": 10.95,
+        "RMSE": 23.9,
+        "R2": 0.304,
+        "NSE": 0.304,
+        "PBIAS": 19.13
       },
       "ridge_B_kar_var": {
-        "MAE": 8.9,
-        "RMSE": 18.59,
-        "R2": 0.445,
-        "NSE": 0.445,
-        "PBIAS": 13.38
+        "MAE": 10.95,
+        "RMSE": 23.82,
+        "R2": 0.309,
+        "NSE": 0.309,
+        "PBIAS": 21.27
       },
       "model_A_kar_yok": {
-        "MAE": 8.74,
-        "RMSE": 18.13,
-        "R2": 0.472,
-        "NSE": 0.472,
-        "PBIAS": 9.7
+        "MAE": 11.51,
+        "RMSE": 25.58,
+        "R2": 0.203,
+        "NSE": 0.203,
+        "PBIAS": 18.15
       },
       "model_B_kar_var": {
-        "MAE": 7.27,
-        "RMSE": 17.04,
-        "R2": 0.534,
-        "NSE": 0.534,
-        "PBIAS": 16.73
+        "MAE": 11.11,
+        "RMSE": 25.46,
+        "R2": 0.211,
+        "NSE": 0.211,
+        "PBIAS": 15.47
       },
-      "iyilesme_yuzdesi_genel": 16.82,
-      "iyilesme_yuzdesi_ridge": 5.32,
-      "iyilesme_yuzdesi_bahar": 10.65,
-      "iyilesme_yuzdesi_kis": 31.57,
+      "iyilesme_yuzdesi_genel": 3.48,
+      "iyilesme_yuzdesi_ridge": 0.04,
+      "iyilesme_yuzdesi_bahar": 2.28,
+      "iyilesme_yuzdesi_kis": 3.97,
       "mevsimsel": {
         "ilkbahar_erime": {
-          "MAE_A": 21.46,
-          "MAE_B": 19.18,
-          "MAE_fark_m3s": 2.29,
-          "MAE_iyilesme_yuzde": 10.65,
-          "RMSE_A": 33.08,
-          "RMSE_B": 31.69,
-          "RMSE_iyilesme_yuzde": 4.21,
+          "MAE_A": 27.69,
+          "MAE_B": 27.06,
+          "MAE_fark_m3s": 0.63,
+          "MAE_iyilesme_yuzde": 2.28,
+          "RMSE_A": 47.17,
+          "RMSE_B": 46.67,
+          "RMSE_iyilesme_yuzde": 1.08,
           "n": 52
         },
         "kis_birikim": {
-          "MAE_A": 7.43,
-          "MAE_B": 5.08,
-          "MAE_fark_m3s": 2.34,
-          "MAE_iyilesme_yuzde": 31.57,
-          "RMSE_A": 12.4,
-          "RMSE_B": 10.43,
-          "RMSE_iyilesme_yuzde": 15.88,
-          "n": 52
+          "MAE_A": 11.42,
+          "MAE_B": 10.97,
+          "MAE_fark_m3s": 0.45,
+          "MAE_iyilesme_yuzde": 3.97,
+          "RMSE_A": 16.58,
+          "RMSE_B": 17.02,
+          "RMSE_iyilesme_yuzde": -2.66,
+          "n": 48
         },
         "yaz_sonbahar": {
-          "MAE_A": 3.04,
-          "MAE_B": 2.42,
-          "MAE_fark_m3s": 0.62,
-          "MAE_iyilesme_yuzde": 20.48,
-          "RMSE_A": 5.76,
-          "RMSE_B": 4.88,
-          "RMSE_iyilesme_yuzde": 15.34,
+          "MAE_A": 3.46,
+          "MAE_B": 3.2,
+          "MAE_fark_m3s": 0.26,
+          "MAE_iyilesme_yuzde": 7.55,
+          "RMSE_A": 6.62,
+          "RMSE_B": 7.0,
+          "RMSE_iyilesme_yuzde": -5.74,
           "n": 104
         }
       },
-      "egitim_ornek_sayisi": 210,
-      "test_ornek_sayisi": 208
+      "egitim_ornek_sayisi": 205,
+      "test_ornek_sayisi": 204
     },
     "karadeniz": {
       "bolge_kod": "karadeniz",
@@ -232,100 +236,102 @@
         "akis": "Copernicus CEMS GloFAS v4 Reanaliz (Artvin / Borçka 41.18N, 41.82E)",
         "havza": "WWF/HydroSHEDS Level-6 (HYBAS_ID 2060005120, 22011.6 km2)",
         "veri_turu": "GERCEK UYDU VE REANALIZ VERISI (Sentetik degildir)",
-        "egitim_donemi": "2019-01-15 / 2022-12-31 (n=210)",
-        "test_donemi": "2023-01-01 / 2026-11-26 (n=207)",
+        "egitim_donemi": "2019-01-21 / 2022-12-23 (n=205)",
+        "test_donemi": "2023-01-07 / 2026-12-02 (n=204)",
         "s2_era5_kar_korelasyonu": 0.936,
-        "s2_gecerli_hafta_yuzdesi": 94.5,
-        "toplam_goruntu_sayisi": 10871
+        "s2_gecerli_hafta_yuzdesi": 94.6,
+        "toplam_goruntu_sayisi": 10727
       },
       "akis_esikleri": {
-        "q10": 46.9,
-        "q20": 59.3,
-        "q50": 109.6,
-        "q90": 355.9
+        "q10": 43.3,
+        "q20": 51.8,
+        "q50": 92.3,
+        "q90": 304.4
       },
       "varsayilan_girdiler": {
-        "akis_t": 106.4,
-        "akis_lag1": 64.3,
-        "akis_lag2": 85.3,
+        "onceki_sicaklik": -1.34,
+        "onceki_yagis": 14.65,
+        "akis_t": 99.7,
+        "akis_lag1": 63.2,
+        "akis_lag2": 91.5,
         "sicaklik": 1.8,
-        "yagis": 23.4,
-        "kar_alani": 10045.0,
-        "kar_degisim_7g": -1663.0
+        "yagis": 23.1,
+        "kar_alani": 11708.0,
+        "kar_degisim_7g": -3324.0
       },
       "baseline": {
-        "MAE": 33.38,
-        "RMSE": 50.68,
-        "R2": 0.844,
-        "NSE": 0.844,
-        "PBIAS": 0.48
+        "MAE": 28.68,
+        "RMSE": 43.04,
+        "R2": 0.887,
+        "NSE": 0.887,
+        "PBIAS": 0.33
       },
       "ridge_A_kar_yok": {
-        "MAE": 27.1,
-        "RMSE": 42.46,
-        "R2": 0.89,
-        "NSE": 0.89,
-        "PBIAS": 1.63
+        "MAE": 32.66,
+        "RMSE": 48.34,
+        "R2": 0.858,
+        "NSE": 0.858,
+        "PBIAS": 3.7
       },
       "ridge_B_kar_var": {
-        "MAE": 22.4,
-        "RMSE": 32.75,
-        "R2": 0.935,
-        "NSE": 0.935,
-        "PBIAS": 3.18
+        "MAE": 29.94,
+        "RMSE": 42.69,
+        "R2": 0.889,
+        "NSE": 0.889,
+        "PBIAS": 5.23
       },
       "model_A_kar_yok": {
-        "MAE": 28.98,
-        "RMSE": 45.18,
-        "R2": 0.876,
-        "NSE": 0.876,
-        "PBIAS": 5.91
+        "MAE": 35.17,
+        "RMSE": 57.53,
+        "R2": 0.799,
+        "NSE": 0.799,
+        "PBIAS": 7.11
       },
       "model_B_kar_var": {
-        "MAE": 25.29,
-        "RMSE": 40.23,
-        "R2": 0.902,
-        "NSE": 0.902,
-        "PBIAS": 7.22
+        "MAE": 34.54,
+        "RMSE": 52.78,
+        "R2": 0.831,
+        "NSE": 0.831,
+        "PBIAS": 7.01
       },
-      "iyilesme_yuzdesi_genel": 12.73,
-      "iyilesme_yuzdesi_ridge": 17.34,
-      "iyilesme_yuzdesi_bahar": 15.14,
-      "iyilesme_yuzdesi_kis": 11.41,
+      "iyilesme_yuzdesi_genel": 1.79,
+      "iyilesme_yuzdesi_ridge": 8.32,
+      "iyilesme_yuzdesi_bahar": 6.66,
+      "iyilesme_yuzdesi_kis": 5.95,
       "mevsimsel": {
         "ilkbahar_erime": {
-          "MAE_A": 55.69,
-          "MAE_B": 47.26,
-          "MAE_fark_m3s": 8.43,
-          "MAE_iyilesme_yuzde": 15.14,
-          "RMSE_A": 73.77,
-          "RMSE_B": 63.54,
-          "RMSE_iyilesme_yuzde": 13.86,
+          "MAE_A": 64.85,
+          "MAE_B": 60.53,
+          "MAE_fark_m3s": 4.32,
+          "MAE_iyilesme_yuzde": 6.66,
+          "RMSE_A": 91.24,
+          "RMSE_B": 78.34,
+          "RMSE_iyilesme_yuzde": 14.14,
           "n": 52
         },
         "kis_birikim": {
-          "MAE_A": 16.55,
-          "MAE_B": 14.66,
-          "MAE_fark_m3s": 1.89,
-          "MAE_iyilesme_yuzde": 11.41,
-          "RMSE_A": 21.18,
-          "RMSE_B": 19.29,
-          "RMSE_iyilesme_yuzde": 8.95,
-          "n": 51
+          "MAE_A": 24.35,
+          "MAE_B": 22.9,
+          "MAE_fark_m3s": 1.45,
+          "MAE_iyilesme_yuzde": 5.95,
+          "RMSE_A": 38.66,
+          "RMSE_B": 35.8,
+          "RMSE_iyilesme_yuzde": 7.38,
+          "n": 48
         },
         "yaz_sonbahar": {
-          "MAE_A": 21.72,
-          "MAE_B": 19.51,
-          "MAE_fark_m3s": 2.22,
-          "MAE_iyilesme_yuzde": 10.2,
-          "RMSE_A": 33.51,
-          "RMSE_B": 31.94,
-          "RMSE_iyilesme_yuzde": 4.67,
+          "MAE_A": 25.32,
+          "MAE_B": 26.92,
+          "MAE_fark_m3s": -1.6,
+          "MAE_iyilesme_yuzde": -6.3,
+          "RMSE_A": 40.52,
+          "RMSE_B": 42.47,
+          "RMSE_iyilesme_yuzde": -4.82,
           "n": 104
         }
       },
-      "egitim_ornek_sayisi": 210,
-      "test_ornek_sayisi": 207
+      "egitim_ornek_sayisi": 205,
+      "test_ornek_sayisi": 204
     },
     "akdeniz": {
       "bolge_kod": "akdeniz",
@@ -341,100 +347,102 @@
         "akis": "Copernicus CEMS GloFAS v4 Reanaliz (Adana / Çatalan 36.95N, 35.25E)",
         "havza": "WWF/HydroSHEDS Level-6 (HYBAS_ID 2060001450, 20750.5 km2)",
         "veri_turu": "GERCEK UYDU VE REANALIZ VERISI (Sentetik degildir)",
-        "egitim_donemi": "2019-01-15 / 2022-12-31 (n=210)",
-        "test_donemi": "2023-01-01 / 2026-11-26 (n=207)",
-        "s2_era5_kar_korelasyonu": 0.945,
-        "s2_gecerli_hafta_yuzdesi": 96.4,
-        "toplam_goruntu_sayisi": 14167
+        "egitim_donemi": "2019-01-21 / 2022-12-23 (n=205)",
+        "test_donemi": "2023-01-07 / 2026-12-02 (n=204)",
+        "s2_era5_kar_korelasyonu": 0.944,
+        "s2_gecerli_hafta_yuzdesi": 96.3,
+        "toplam_goruntu_sayisi": 13929
       },
       "akis_esikleri": {
-        "q10": 26.9,
-        "q20": 30.0,
-        "q50": 53.5,
-        "q90": 153.6
+        "q10": 33.9,
+        "q20": 46.6,
+        "q50": 75.7,
+        "q90": 159.8
       },
       "varsayilan_girdiler": {
-        "akis_t": 216.2,
-        "akis_lag1": 84.4,
-        "akis_lag2": 87.6,
-        "sicaklik": 5.4,
-        "yagis": 24.3,
-        "kar_alani": 3869.0,
-        "kar_degisim_7g": -2016.0
+        "onceki_sicaklik": 2.66,
+        "onceki_yagis": 23.48,
+        "akis_t": 198.2,
+        "akis_lag1": 82.7,
+        "akis_lag2": 91.3,
+        "sicaklik": 3.9,
+        "yagis": 65.3,
+        "kar_alani": 5885.0,
+        "kar_degisim_7g": 0.0
       },
       "baseline": {
-        "MAE": 12.1,
-        "RMSE": 25.99,
-        "R2": 0.719,
-        "NSE": 0.719,
-        "PBIAS": 0.17
+        "MAE": 10.4,
+        "RMSE": 22.47,
+        "R2": 0.792,
+        "NSE": 0.792,
+        "PBIAS": 0.6
       },
       "ridge_A_kar_yok": {
-        "MAE": 14.65,
-        "RMSE": 23.03,
-        "R2": 0.779,
-        "NSE": 0.779,
-        "PBIAS": -17.1
+        "MAE": 14.78,
+        "RMSE": 25.39,
+        "R2": 0.734,
+        "NSE": 0.734,
+        "PBIAS": -10.38
       },
       "ridge_B_kar_var": {
-        "MAE": 18.25,
-        "RMSE": 26.63,
-        "R2": 0.705,
-        "NSE": 0.705,
-        "PBIAS": -22.09
+        "MAE": 15.8,
+        "RMSE": 25.82,
+        "R2": 0.725,
+        "NSE": 0.725,
+        "PBIAS": -12.67
       },
       "model_A_kar_yok": {
-        "MAE": 12.87,
-        "RMSE": 21.0,
-        "R2": 0.817,
-        "NSE": 0.817,
-        "PBIAS": -14.4
+        "MAE": 14.57,
+        "RMSE": 23.78,
+        "R2": 0.767,
+        "NSE": 0.767,
+        "PBIAS": -10.39
       },
       "model_B_kar_var": {
-        "MAE": 14.25,
-        "RMSE": 22.22,
-        "R2": 0.795,
-        "NSE": 0.795,
-        "PBIAS": -16.86
+        "MAE": 15.03,
+        "RMSE": 24.87,
+        "R2": 0.745,
+        "NSE": 0.745,
+        "PBIAS": -11.82
       },
-      "iyilesme_yuzdesi_genel": -10.72,
-      "iyilesme_yuzdesi_ridge": -24.57,
-      "iyilesme_yuzdesi_bahar": -21.27,
-      "iyilesme_yuzdesi_kis": -20.46,
+      "iyilesme_yuzdesi_genel": -3.16,
+      "iyilesme_yuzdesi_ridge": -6.86,
+      "iyilesme_yuzdesi_bahar": -8.29,
+      "iyilesme_yuzdesi_kis": -8.5,
       "mevsimsel": {
         "ilkbahar_erime": {
-          "MAE_A": 17.19,
-          "MAE_B": 20.84,
-          "MAE_fark_m3s": -3.65,
-          "MAE_iyilesme_yuzde": -21.27,
-          "RMSE_A": 30.77,
-          "RMSE_B": 33.39,
-          "RMSE_iyilesme_yuzde": -8.49,
+          "MAE_A": 19.19,
+          "MAE_B": 20.78,
+          "MAE_fark_m3s": -1.59,
+          "MAE_iyilesme_yuzde": -8.29,
+          "RMSE_A": 34.05,
+          "RMSE_B": 37.86,
+          "RMSE_iyilesme_yuzde": -11.19,
           "n": 52
         },
         "kis_birikim": {
-          "MAE_A": 11.98,
-          "MAE_B": 14.43,
-          "MAE_fark_m3s": -2.45,
-          "MAE_iyilesme_yuzde": -20.46,
-          "RMSE_A": 17.77,
-          "RMSE_B": 20.08,
-          "RMSE_iyilesme_yuzde": -13.03,
-          "n": 51
+          "MAE_A": 18.23,
+          "MAE_B": 19.78,
+          "MAE_fark_m3s": -1.55,
+          "MAE_iyilesme_yuzde": -8.5,
+          "RMSE_A": 24.77,
+          "RMSE_B": 25.53,
+          "RMSE_iyilesme_yuzde": -3.06,
+          "n": 48
         },
         "yaz_sonbahar": {
-          "MAE_A": 11.15,
-          "MAE_B": 10.86,
-          "MAE_fark_m3s": 0.29,
-          "MAE_iyilesme_yuzde": 2.59,
-          "RMSE_A": 15.79,
-          "RMSE_B": 15.08,
-          "RMSE_iyilesme_yuzde": 4.52,
+          "MAE_A": 10.57,
+          "MAE_B": 9.96,
+          "MAE_fark_m3s": 0.61,
+          "MAE_iyilesme_yuzde": 5.76,
+          "RMSE_A": 15.71,
+          "RMSE_B": 13.98,
+          "RMSE_iyilesme_yuzde": 10.99,
           "n": 104
         }
       },
-      "egitim_ornek_sayisi": 210,
-      "test_ornek_sayisi": 207
+      "egitim_ornek_sayisi": 205,
+      "test_ornek_sayisi": 204
     },
     "ege": {
       "bolge_kod": "ege",
@@ -450,100 +458,102 @@
         "akis": "Copernicus CEMS GloFAS v4 Reanaliz (Manisa / Salihli 38.58N, 27.95E)",
         "havza": "WWF/HydroSHEDS Level-6 (HYBAS_ID 2060002830, 16758.9 km2)",
         "veri_turu": "GERCEK UYDU VE REANALIZ VERISI (Sentetik degildir)",
-        "egitim_donemi": "2019-01-15 / 2022-12-31 (n=210)",
-        "test_donemi": "2023-01-01 / 2026-11-26 (n=207)",
-        "s2_era5_kar_korelasyonu": 0.659,
-        "s2_gecerli_hafta_yuzdesi": 92.1,
-        "toplam_goruntu_sayisi": 8387
+        "egitim_donemi": "2019-01-21 / 2022-12-23 (n=205)",
+        "test_donemi": "2023-01-07 / 2026-12-02 (n=204)",
+        "s2_era5_kar_korelasyonu": 0.66,
+        "s2_gecerli_hafta_yuzdesi": 92.2,
+        "toplam_goruntu_sayisi": 8269
       },
       "akis_esikleri": {
-        "q10": 4.8,
-        "q20": 5.6,
-        "q50": 10.1,
-        "q90": 32.1
+        "q10": 4.7,
+        "q20": 5.4,
+        "q50": 8.9,
+        "q90": 23.5
       },
       "varsayilan_girdiler": {
-        "akis_t": 32.7,
-        "akis_lag1": 40.2,
-        "akis_lag2": 64.4,
-        "sicaklik": 9.0,
-        "yagis": 91.7,
-        "kar_alani": 64.0,
-        "kar_degisim_7g": 5.0
+        "onceki_sicaklik": 8.11,
+        "onceki_yagis": 0.88,
+        "akis_t": 32.4,
+        "akis_lag1": 43.1,
+        "akis_lag2": 68.5,
+        "sicaklik": 6.9,
+        "yagis": 18.7,
+        "kar_alani": 60.0,
+        "kar_degisim_7g": 0.0
       },
       "baseline": {
-        "MAE": 6.53,
-        "RMSE": 14.85,
-        "R2": 0.549,
-        "NSE": 0.549,
-        "PBIAS": -2.74
+        "MAE": 5.77,
+        "RMSE": 14.54,
+        "R2": 0.619,
+        "NSE": 0.619,
+        "PBIAS": 0.22
       },
       "ridge_A_kar_yok": {
-        "MAE": 4.2,
-        "RMSE": 9.89,
-        "R2": 0.8,
-        "NSE": 0.8,
-        "PBIAS": 4.28
+        "MAE": 5.8,
+        "RMSE": 14.84,
+        "R2": 0.603,
+        "NSE": 0.603,
+        "PBIAS": 12.36
       },
       "ridge_B_kar_var": {
-        "MAE": 4.17,
-        "RMSE": 9.91,
-        "R2": 0.799,
-        "NSE": 0.799,
-        "PBIAS": 4.82
+        "MAE": 5.68,
+        "RMSE": 14.92,
+        "R2": 0.598,
+        "NSE": 0.598,
+        "PBIAS": 13.14
       },
       "model_A_kar_yok": {
-        "MAE": 5.72,
-        "RMSE": 15.54,
-        "R2": 0.506,
-        "NSE": 0.506,
-        "PBIAS": 22.26
+        "MAE": 7.45,
+        "RMSE": 18.04,
+        "R2": 0.413,
+        "NSE": 0.413,
+        "PBIAS": 24.2
       },
       "model_B_kar_var": {
-        "MAE": 6.3,
-        "RMSE": 16.74,
-        "R2": 0.427,
-        "NSE": 0.427,
-        "PBIAS": 26.07
+        "MAE": 7.83,
+        "RMSE": 19.14,
+        "R2": 0.339,
+        "NSE": 0.339,
+        "PBIAS": 29.05
       },
-      "iyilesme_yuzdesi_genel": -10.14,
-      "iyilesme_yuzdesi_ridge": 0.71,
-      "iyilesme_yuzdesi_bahar": -10.53,
-      "iyilesme_yuzdesi_kis": -11.13,
+      "iyilesme_yuzdesi_genel": -5.08,
+      "iyilesme_yuzdesi_ridge": 2.18,
+      "iyilesme_yuzdesi_bahar": -6.94,
+      "iyilesme_yuzdesi_kis": -4.84,
       "mevsimsel": {
         "ilkbahar_erime": {
-          "MAE_A": 10.91,
-          "MAE_B": 12.06,
-          "MAE_fark_m3s": -1.15,
-          "MAE_iyilesme_yuzde": -10.53,
-          "RMSE_A": 23.64,
-          "RMSE_B": 25.3,
-          "RMSE_iyilesme_yuzde": -7.04,
+          "MAE_A": 13.16,
+          "MAE_B": 14.07,
+          "MAE_fark_m3s": -0.91,
+          "MAE_iyilesme_yuzde": -6.94,
+          "RMSE_A": 28.11,
+          "RMSE_B": 29.91,
+          "RMSE_iyilesme_yuzde": -6.42,
           "n": 52
         },
         "kis_birikim": {
-          "MAE_A": 7.87,
-          "MAE_B": 8.75,
-          "MAE_fark_m3s": -0.88,
-          "MAE_iyilesme_yuzde": -11.13,
-          "RMSE_A": 19.27,
-          "RMSE_B": 20.71,
-          "RMSE_iyilesme_yuzde": -7.47,
-          "n": 51
+          "MAE_A": 11.72,
+          "MAE_B": 12.29,
+          "MAE_fark_m3s": -0.57,
+          "MAE_iyilesme_yuzde": -4.84,
+          "RMSE_A": 21.56,
+          "RMSE_B": 22.72,
+          "RMSE_iyilesme_yuzde": -5.42,
+          "n": 48
         },
         "yaz_sonbahar": {
-          "MAE_A": 2.08,
-          "MAE_B": 2.22,
-          "MAE_fark_m3s": -0.14,
-          "MAE_iyilesme_yuzde": -6.96,
-          "RMSE_A": 4.38,
-          "RMSE_B": 5.25,
-          "RMSE_iyilesme_yuzde": -19.83,
+          "MAE_A": 2.63,
+          "MAE_B": 2.65,
+          "MAE_fark_m3s": -0.02,
+          "MAE_iyilesme_yuzde": -0.93,
+          "RMSE_A": 5.38,
+          "RMSE_B": 5.75,
+          "RMSE_iyilesme_yuzde": -6.87,
           "n": 104
         }
       },
-      "egitim_ornek_sayisi": 210,
-      "test_ornek_sayisi": 207
+      "egitim_ornek_sayisi": 205,
+      "test_ornek_sayisi": 204
     },
     "marmara": {
       "bolge_kod": "marmara",
@@ -559,100 +569,102 @@
         "akis": "Copernicus CEMS GloFAS v4 Reanaliz (Bursa / M.Kemalpaşa 40.25N, 28.35E)",
         "havza": "WWF/HydroSHEDS Level-6 (HYBAS_ID 2060003240, 23745.5 km2)",
         "veri_turu": "GERCEK UYDU VE REANALIZ VERISI (Sentetik degildir)",
-        "egitim_donemi": "2019-01-15 / 2022-12-31 (n=210)",
-        "test_donemi": "2023-01-01 / 2026-11-26 (n=207)",
-        "s2_era5_kar_korelasyonu": 0.819,
+        "egitim_donemi": "2019-01-28 / 2022-12-23 (n=204)",
+        "test_donemi": "2023-01-07 / 2026-12-02 (n=204)",
+        "s2_era5_kar_korelasyonu": 0.828,
         "s2_gecerli_hafta_yuzdesi": 89.2,
-        "toplam_goruntu_sayisi": 7739
+        "toplam_goruntu_sayisi": 7607
       },
       "akis_esikleri": {
-        "q10": 14.8,
-        "q20": 22.0,
-        "q50": 86.9,
-        "q90": 301.4
+        "q10": 16.1,
+        "q20": 20.6,
+        "q50": 69.3,
+        "q90": 276.2
       },
       "varsayilan_girdiler": {
-        "akis_t": 218.1,
-        "akis_lag1": 217.5,
-        "akis_lag2": 301.5,
-        "sicaklik": 8.1,
-        "yagis": 76.8,
-        "kar_alani": 227.0,
-        "kar_degisim_7g": 66.0
+        "onceki_sicaklik": 5.94,
+        "onceki_yagis": 0.59,
+        "akis_t": 213.0,
+        "akis_lag1": 227.8,
+        "akis_lag2": 315.6,
+        "sicaklik": 5.3,
+        "yagis": 26.2,
+        "kar_alani": 161.0,
+        "kar_degisim_7g": 0.0
       },
       "baseline": {
-        "MAE": 37.94,
-        "RMSE": 60.0,
-        "R2": 0.757,
-        "NSE": 0.757,
-        "PBIAS": 0.65
+        "MAE": 34.09,
+        "RMSE": 56.32,
+        "R2": 0.791,
+        "NSE": 0.791,
+        "PBIAS": 0.6
       },
       "ridge_A_kar_yok": {
-        "MAE": 19.33,
-        "RMSE": 32.52,
-        "R2": 0.929,
-        "NSE": 0.929,
-        "PBIAS": 2.33
+        "MAE": 32.6,
+        "RMSE": 53.67,
+        "R2": 0.81,
+        "NSE": 0.81,
+        "PBIAS": 6.03
       },
       "ridge_B_kar_var": {
-        "MAE": 19.84,
-        "RMSE": 33.46,
-        "R2": 0.924,
-        "NSE": 0.924,
-        "PBIAS": 3.81
+        "MAE": 32.94,
+        "RMSE": 56.31,
+        "R2": 0.791,
+        "NSE": 0.791,
+        "PBIAS": 9.01
       },
       "model_A_kar_yok": {
-        "MAE": 22.33,
-        "RMSE": 39.98,
-        "R2": 0.892,
-        "NSE": 0.892,
-        "PBIAS": 6.09
+        "MAE": 38.47,
+        "RMSE": 63.25,
+        "R2": 0.736,
+        "NSE": 0.736,
+        "PBIAS": 11.22
       },
       "model_B_kar_var": {
-        "MAE": 22.38,
-        "RMSE": 41.38,
-        "R2": 0.884,
-        "NSE": 0.884,
-        "PBIAS": 8.01
+        "MAE": 38.06,
+        "RMSE": 63.56,
+        "R2": 0.733,
+        "NSE": 0.733,
+        "PBIAS": 12.81
       },
-      "iyilesme_yuzdesi_genel": -0.22,
-      "iyilesme_yuzdesi_ridge": -2.64,
-      "iyilesme_yuzdesi_bahar": -6.39,
-      "iyilesme_yuzdesi_kis": 0.21,
+      "iyilesme_yuzdesi_genel": 1.07,
+      "iyilesme_yuzdesi_ridge": -1.03,
+      "iyilesme_yuzdesi_bahar": 0.51,
+      "iyilesme_yuzdesi_kis": 2.13,
       "mevsimsel": {
         "ilkbahar_erime": {
-          "MAE_A": 32.22,
-          "MAE_B": 34.28,
-          "MAE_fark_m3s": -2.06,
-          "MAE_iyilesme_yuzde": -6.39,
-          "RMSE_A": 60.25,
-          "RMSE_B": 63.44,
-          "RMSE_iyilesme_yuzde": -5.29,
+          "MAE_A": 55.04,
+          "MAE_B": 54.76,
+          "MAE_fark_m3s": 0.28,
+          "MAE_iyilesme_yuzde": 0.51,
+          "RMSE_A": 82.05,
+          "RMSE_B": 82.03,
+          "RMSE_iyilesme_yuzde": 0.01,
           "n": 52
         },
         "kis_birikim": {
-          "MAE_A": 26.65,
-          "MAE_B": 26.6,
-          "MAE_fark_m3s": 0.06,
-          "MAE_iyilesme_yuzde": 0.21,
-          "RMSE_A": 38.66,
-          "RMSE_B": 39.91,
-          "RMSE_iyilesme_yuzde": -3.23,
-          "n": 51
+          "MAE_A": 56.74,
+          "MAE_B": 55.53,
+          "MAE_fark_m3s": 1.21,
+          "MAE_iyilesme_yuzde": 2.13,
+          "RMSE_A": 77.07,
+          "RMSE_B": 77.52,
+          "RMSE_iyilesme_yuzde": -0.58,
+          "n": 48
         },
         "yaz_sonbahar": {
-          "MAE_A": 15.26,
-          "MAE_B": 14.36,
-          "MAE_fark_m3s": 0.9,
-          "MAE_iyilesme_yuzde": 5.88,
-          "RMSE_A": 25.18,
-          "RMSE_B": 24.79,
-          "RMSE_iyilesme_yuzde": 1.55,
+          "MAE_A": 21.76,
+          "MAE_B": 21.65,
+          "MAE_fark_m3s": 0.11,
+          "MAE_iyilesme_yuzde": 0.49,
+          "RMSE_A": 41.71,
+          "RMSE_B": 42.25,
+          "RMSE_iyilesme_yuzde": -1.3,
           "n": 104
         }
       },
-      "egitim_ornek_sayisi": 210,
-      "test_ornek_sayisi": 207
+      "egitim_ornek_sayisi": 204,
+      "test_ornek_sayisi": 204
     },
     "guneydogu_anadolu": {
       "bolge_kod": "guneydogu_anadolu",
@@ -668,108 +680,110 @@
         "akis": "Copernicus CEMS GloFAS v4 Reanaliz (Diyarbakır 37.85N, 40.35E)",
         "havza": "WWF/HydroSHEDS Level-6 (HYBAS_ID 2060690740, 14656.1 km2)",
         "veri_turu": "GERCEK UYDU VE REANALIZ VERISI (Sentetik degildir)",
-        "egitim_donemi": "2019-01-15 / 2022-12-31 (n=210)",
-        "test_donemi": "2023-01-01 / 2026-11-26 (n=207)",
-        "s2_era5_kar_korelasyonu": 0.793,
-        "s2_gecerli_hafta_yuzdesi": 92.8,
-        "toplam_goruntu_sayisi": 4583
+        "egitim_donemi": "2019-01-21 / 2022-12-23 (n=205)",
+        "test_donemi": "2023-01-07 / 2026-12-02 (n=204)",
+        "s2_era5_kar_korelasyonu": 0.77,
+        "s2_gecerli_hafta_yuzdesi": 92.9,
+        "toplam_goruntu_sayisi": 4522
       },
       "akis_esikleri": {
-        "q10": 1.8,
-        "q20": 2.8,
-        "q50": 14.0,
-        "q90": 200.2
+        "q10": 1.7,
+        "q20": 2.5,
+        "q50": 11.3,
+        "q90": 178.9
       },
       "varsayilan_girdiler": {
-        "akis_t": 402.9,
-        "akis_lag1": 242.9,
-        "akis_lag2": 202.6,
-        "sicaklik": 8.8,
-        "yagis": 28.2,
-        "kar_alani": 123.0,
-        "kar_degisim_7g": -442.0
+        "onceki_sicaklik": 7.24,
+        "onceki_yagis": 73.04,
+        "akis_t": 381.3,
+        "akis_lag1": 226.3,
+        "akis_lag2": 215.3,
+        "sicaklik": 7.9,
+        "yagis": 85.5,
+        "kar_alani": 565.0,
+        "kar_degisim_7g": 0.0
       },
       "baseline": {
-        "MAE": 27.86,
-        "RMSE": 52.86,
-        "R2": 0.666,
-        "NSE": 0.666,
-        "PBIAS": -1.4
+        "MAE": 27.51,
+        "RMSE": 53.84,
+        "R2": 0.699,
+        "NSE": 0.699,
+        "PBIAS": 1.71
       },
       "ridge_A_kar_yok": {
-        "MAE": 19.56,
-        "RMSE": 31.48,
-        "R2": 0.881,
-        "NSE": 0.881,
-        "PBIAS": -16.08
+        "MAE": 29.37,
+        "RMSE": 53.41,
+        "R2": 0.704,
+        "NSE": 0.704,
+        "PBIAS": 1.19
       },
       "ridge_B_kar_var": {
-        "MAE": 18.5,
-        "RMSE": 30.01,
-        "R2": 0.892,
-        "NSE": 0.892,
-        "PBIAS": -15.26
+        "MAE": 30.49,
+        "RMSE": 54.54,
+        "R2": 0.692,
+        "NSE": 0.692,
+        "PBIAS": 0.49
       },
       "model_A_kar_yok": {
-        "MAE": 14.07,
-        "RMSE": 25.02,
-        "R2": 0.925,
-        "NSE": 0.925,
-        "PBIAS": -9.78
+        "MAE": 30.71,
+        "RMSE": 59.28,
+        "R2": 0.636,
+        "NSE": 0.636,
+        "PBIAS": -4.23
       },
       "model_B_kar_var": {
-        "MAE": 13.42,
-        "RMSE": 24.89,
-        "R2": 0.926,
-        "NSE": 0.926,
-        "PBIAS": -7.7
+        "MAE": 28.78,
+        "RMSE": 55.72,
+        "R2": 0.678,
+        "NSE": 0.678,
+        "PBIAS": 2.65
       },
-      "iyilesme_yuzdesi_genel": 4.62,
-      "iyilesme_yuzdesi_ridge": 5.42,
-      "iyilesme_yuzdesi_bahar": 10.29,
-      "iyilesme_yuzdesi_kis": 1.01,
+      "iyilesme_yuzdesi_genel": 6.29,
+      "iyilesme_yuzdesi_ridge": -3.81,
+      "iyilesme_yuzdesi_bahar": 7.72,
+      "iyilesme_yuzdesi_kis": 9.49,
       "mevsimsel": {
         "ilkbahar_erime": {
-          "MAE_A": 23.31,
-          "MAE_B": 20.92,
-          "MAE_fark_m3s": 2.4,
-          "MAE_iyilesme_yuzde": 10.29,
-          "RMSE_A": 31.81,
-          "RMSE_B": 29.9,
-          "RMSE_iyilesme_yuzde": 5.98,
+          "MAE_A": 61.1,
+          "MAE_B": 56.38,
+          "MAE_fark_m3s": 4.72,
+          "MAE_iyilesme_yuzde": 7.72,
+          "RMSE_A": 91.16,
+          "RMSE_B": 84.99,
+          "RMSE_iyilesme_yuzde": 6.77,
           "n": 52
         },
         "kis_birikim": {
-          "MAE_A": 21.23,
-          "MAE_B": 21.01,
-          "MAE_fark_m3s": 0.21,
-          "MAE_iyilesme_yuzde": 1.01,
-          "RMSE_A": 32.62,
-          "RMSE_B": 34.34,
-          "RMSE_iyilesme_yuzde": -5.27,
-          "n": 51
+          "MAE_A": 43.91,
+          "MAE_B": 39.74,
+          "MAE_fark_m3s": 4.17,
+          "MAE_iyilesme_yuzde": 9.49,
+          "RMSE_A": 69.31,
+          "RMSE_B": 64.19,
+          "RMSE_iyilesme_yuzde": 7.39,
+          "n": 48
         },
         "yaz_sonbahar": {
-          "MAE_A": 5.93,
-          "MAE_B": 5.94,
-          "MAE_fark_m3s": -0.01,
-          "MAE_iyilesme_yuzde": -0.23,
-          "RMSE_A": 14.76,
-          "RMSE_B": 14.42,
-          "RMSE_iyilesme_yuzde": 2.3,
+          "MAE_A": 9.43,
+          "MAE_B": 9.92,
+          "MAE_fark_m3s": -0.49,
+          "MAE_iyilesme_yuzde": -5.24,
+          "RMSE_A": 22.82,
+          "RMSE_B": 24.02,
+          "RMSE_iyilesme_yuzde": -5.24,
           "n": 104
         }
       },
-      "egitim_ornek_sayisi": 210,
-      "test_ornek_sayisi": 207
+      "egitim_ornek_sayisi": 205,
+      "test_ornek_sayisi": 204
     }
   },
   "ozet": {
     "bolge_sayisi": 7,
     "toplam_alan_km2": 154802.2,
-    "toplam_goruntu": 77623,
+    "toplam_goruntu": 76307,
     "ort_s2_era5_r": 0.861,
-    "ort_ridge_b_nse": 0.803,
-    "ort_xgb_b_nse": 0.77
+    "ort_ridge_b_nse": 0.701,
+    "ort_xgb_b_nse": 0.632
   }
 }

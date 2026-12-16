@@ -8,7 +8,7 @@
         <h1 class="page-title">Türkiye 7 Bölge NDSI Kar Örtüsü Haritası</h1>
         <p class="page-subtitle">
             Türkiye'nin 7 coğrafi bölgesinden seçilen 7 WWF HydroSHEDS Level-6 havzasında (toplam 154.802 km²)
-            ESA Sentinel-2 L2A görüntülerinden canlı NDSI = (B03 - B11) / (B03 + B11) &gt; 0.40 katmanı.
+            Arşivde havza ortalamalarını, canlı GEE seçeneğiyle Sentinel-2 kar sıklığını inceleyin.
         </p>
     </div>
 </section>
@@ -26,7 +26,7 @@
                     {% for kod, b in bolgeler.items() %}
                     <button class="btn-bolge" data-bolge="{{ kod }}">
                         <span class="bolge-dot" style="background:{{ b.renk }};"></span>
-                        {{ b.bolge_adi }} ({{ b.havza_adi.split(' ')[0] }})
+                        {{ b.bolge_adi }} ({{ b.havza_adi.replace(' Havzası', '') }})
                     </button>
                     {% endfor %}
                 </div>
@@ -55,6 +55,7 @@
             <div class="map-card">
                 <div class="map-header">
                     <h3 id="mapTitle">Şubat 2024 — Türkiye 7 Bölge Kar Örtüsü</h3>
+                    <label><input type="checkbox" id="canli" checked> Canlı GEE</label>
                     <div class="map-status" id="mapStatus">
                         <span class="status-dot loading"></span>
                         <span>GEE Katmanı Yükleniyor...</span>
@@ -64,15 +65,15 @@
                 <div class="map-legend">
                     <div class="legend-item">
                         <div class="legend-color" style="background:#1E3A8A;"></div>
-                        <span>Yüksek Kar Sıklığı (NDSI &gt; 0.40)</span>
+                        <span>Yüksek kar oranı</span>
                     </div>
                     <div class="legend-item">
                         <div class="legend-color" style="background:#93C5FD;"></div>
-                        <span>Kısmi / Erime Geçişi</span>
+                        <span>Düşük kar oranı</span>
                     </div>
                     <div class="legend-item">
                         <div class="legend-color" style="background:transparent; border:2px solid #B45309;"></div>
-                        <span>HydroSHEDS 7 Bölge Havza Sınırları (Tıklayarak Seçin)</span>
+                        <span>Havzaya tıklayarak seçin veya tümüne dönün</span>
                     </div>
                 </div>
             </div>
@@ -170,15 +171,27 @@ let karZamanSerisi = null;
 let sonBolgeDetay = {};
 let canliTileVar = false;
 let aktifIstekNo = 0;
+let canliZamanAsimi;
+let haritaIstegi;
 
 document.addEventListener('DOMContentLoaded', function() {
+    const canli = document.getElementById('canli');
+    canli.checked = navigator.onLine;
+    canli.onchange = haritaGuncelle;
+    window.addEventListener('offline', arsiveGec);
     leafletMap = L.map('leafletMap').setView([39.1, 35.2], 6);
 
-<<<<<<< HEAD
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors | ESA Sentinel-2 via GEE'
-    }).addTo(leafletMap);
-=======
+    // Altlık değiştiğinde kar, haritanın üstünde ve havza sınırlarının altında kalır.
+    const karPane = leafletMap.createPane('kar');
+    karPane.style.zIndex = '350';
+    karPane.style.pointerEvents = 'none';
+    const yerel = L.layerGroup().addTo(leafletMap);
+    fetch('/static/vendor/turkey.geojson').then(r => r.json()).then(geometry => {
+        L.geoJSON(geometry, {
+            pane: 'tilePane', interactive: false, attribution: 'Natural Earth',
+            color: '#8599ab', weight: 1, fillColor: '#f8fafc', fillOpacity: 1
+        }).addTo(yerel);
+    });
     const acikGriKatman = L.layerGroup([
         L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
             attribution: 'Tiles &copy; Esri | ESA Sentinel-2 via GEE',
@@ -187,7 +200,7 @@ document.addEventListener('DOMContentLoaded', function() {
         L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
             maxZoom: 16
         })
-    ]).addTo(leafletMap);
+    ]);
 
     const osmKatman = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap contributors | ESA Sentinel-2 via GEE',
@@ -200,12 +213,11 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     L.control.layers({
-        'Açık Gri (Varsayılan)': acikGriKatman,
+        'Türkiye (çevrimdışı)': yerel,
+        'Açık Gri (Esri)': acikGriKatman,
         'OpenStreetMap': osmKatman,
         'Topografya (Esri)': topoKatman
     }, null, { position: 'topright' }).addTo(leafletMap);
->>>>>>> ee5d2e3fe6d5f617deb3a388586126efd57b091f
-
     // Tüm 7 HydroSHEDS havza sınırını yükle ve tıklanabilir yap
     fetch('/api/havza-geojson?bolge=tumu')
         .then(r => r.json())
@@ -240,7 +252,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             });
             if (tumHavzaGrup.getLayers().length > 0) {
-                leafletMap.fitBounds(tumHavzaGrup.getBounds(), { padding: [20, 20] });
+                havzayaOdaklan(secilenBolge);
             }
             poligonStilleriniGuncelle();
         });
@@ -290,15 +302,19 @@ function bolgeSec(kod) {
         c.classList.toggle('selected', c.dataset.bolge === kod);
     });
 
-    poligonStilleriniGuncelle();
-
-    if (kod === 'tumu' && tumHavzaGrup && tumHavzaGrup.getLayers().length > 0) {
-        leafletMap.fitBounds(tumHavzaGrup.getBounds(), { padding: [20, 20] });
-    } else if (havzaLayers[kod]) {
-        leafletMap.fitBounds(havzaLayers[kod].getBounds(), { padding: [30, 30] });
-    }
-
+    havzayaOdaklan(kod);
     zamanSerisiYukle();
+}
+
+function havzayaOdaklan(kod) {
+    leafletMap.stop();
+    if (kod === 'tumu' && Object.keys(havzaLayers).length) {
+        const bounds = L.latLngBounds([]);
+        Object.values(havzaLayers).forEach(layer => bounds.extend(layer.getBounds()));
+        leafletMap.fitBounds(bounds, { padding: [20, 20], animate: false });
+    } else if (havzaLayers[kod]) {
+        leafletMap.fitBounds(havzaLayers[kod].getBounds(), { padding: [30, 30], animate: false });
+    }
 }
 
 function koropletRenk(yuzde) {
@@ -313,15 +329,21 @@ function poligonStilleriniGuncelle() {
     Object.entries(havzaLayers).forEach(([k, layer]) => {
         const metaRenk = BOLGELER_META[k]?.renk || '#B45309';
         const secili = (secilenBolge === 'tumu' || secilenBolge === k);
+        if (!secili) {
+            layer.closeTooltip();
+            tumHavzaGrup.removeLayer(layer);
+            return;
+        }
+        if (!tumHavzaGrup.hasLayer(layer)) tumHavzaGrup.addLayer(layer);
         const detay = sonBolgeDetay[k];
         const yuzde = detay?.kar_orani_yuzde;
 
         // Canlı GEE karosu yoksa arşiv Sentinel-2 kar yüzdesine göre koroplet dolgu uygula
         let fillColor = metaRenk;
-        let fillOpacity = secili ? 0.08 : 0.02;
+        let fillOpacity = canliTileVar ? 0 : 0.08;
         if (!canliTileVar && yuzde !== undefined && yuzde !== null) {
             fillColor = koropletRenk(yuzde);
-            fillOpacity = secili ? (yuzde > 1 ? 0.55 : 0.18) : 0.06;
+            fillOpacity = yuzde > 1 ? 0.62 : 0.20;
         }
 
         layer.setStyle({
@@ -329,14 +351,14 @@ function poligonStilleriniGuncelle() {
             weight: secilenBolge === k ? 3.2 : 2,
             fillColor: fillColor,
             fillOpacity: fillOpacity,
-            opacity: secili ? 1.0 : 0.35
+            opacity: 1
         });
 
         const meta = havzaMeta[k];
         if (meta) {
             let tip = `<strong>${meta.isim}</strong><br>${Math.round(meta.alan).toLocaleString('tr-TR')} km²`;
             if (detay) {
-                tip += `<br>Kar: ${Math.round(detay.kar_alani_km2).toLocaleString('tr-TR')} km² (%${detay.kar_orani_yuzde})`;
+                tip += `<br>Kar: ${detay.kar_alani_km2.toLocaleString('tr-TR')} km² (%${detay.kar_orani_yuzde.toLocaleString('tr-TR')})`;
             }
             layer.setTooltipContent(tip);
         }
@@ -344,27 +366,31 @@ function poligonStilleriniGuncelle() {
 }
 
 function zamanSerisiYukle() {
+    const bolge = secilenBolge;
+    haritaGuncelle();
     fetch(`/api/zaman-serisi?bolge=${encodeURIComponent(secilenBolge)}`)
         .then(r => r.json())
         .then(veri => {
+            if (bolge !== secilenBolge) return;
             karZamanSerisi = veri;
-            kartlariGuncelle(veri.bolge_karsilastirma || []);
-            haritaGuncelle();
+
             yillikGrafiginiCiz();
             aylikGrafiginiCiz(secilenYil);
         });
 }
 
-function kartlariGuncelle(liste) {
-    liste.forEach(item => {
-        const vEl = document.getElementById(`kart-val-${item.kod}`);
-        const mEl = document.getElementById(`kart-meta-${item.kod}`);
-        if (vEl) vEl.textContent = `${Math.round(item.kis_kar_km2).toLocaleString('tr-TR')} km²`;
-        if (mEl) mEl.textContent = `Kış Ort: %${item.kis_kar_orani} · Yıllık Ort: %${item.ort_kar_orani}`;
-    });
+function arsiveGec() {
+    const canli = document.getElementById('canli');
+    if (!canli.checked) return;
+    canli.checked = false;
+    haritaGuncelle();
 }
 
 function haritaGuncelle() {
+    const istekNo = ++aktifIstekNo;
+    clearTimeout(canliZamanAsimi);
+    haritaIstegi?.abort();
+    haritaIstegi = new AbortController();
     const ayAdlari = ['','Ocak','Şubat','Mart','Nisan','Mayıs','Haziran',
                       'Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
     const bolgeEtiket = secilenBolge === 'tumu'
@@ -375,56 +401,45 @@ function haritaGuncelle() {
         ? '7 Bölge Toplam Kar Alanı'
         : `${BOLGELER_META[secilenBolge]?.bolge_adi} (${BOLGELER_META[secilenBolge]?.havza_adi})`;
 
-    // Aylık CSV ortalamasını hızlı göster (veri yoksa temizle)
-    const toplamAlan = secilenBolge === 'tumu'
-        ? Object.values(BOLGELER_META).reduce((s, b) => s + b.alan_km2, 0)
-        : (BOLGELER_META[secilenBolge]?.alan_km2 || 22703.9);
-
-    let onizlemeBulundu = false;
-    if (karZamanSerisi && karZamanSerisi.tarihler) {
-        const hedefPrefix = `${secilenYil}-${String(secilenAy).padStart(2, '0')}`;
-        const degerler = [];
-        karZamanSerisi.tarihler.forEach((t, i) => {
-            if (t.startsWith(hedefPrefix)) degerler.push(karZamanSerisi.kar_alani[i]);
-        });
-        if (degerler.length > 0) {
-            const ort = degerler.reduce((a, b) => a + b, 0) / degerler.length;
-            document.getElementById('karAlaniDeger').textContent = Math.round(ort).toLocaleString('tr-TR');
-            document.getElementById('karOrani').textContent = `%${((ort / toplamAlan) * 100).toFixed(1)}`;
-            onizlemeBulundu = true;
-        }
+    if (ndsiTileLayer) {
+        leafletMap.removeLayer(ndsiTileLayer);
+        ndsiTileLayer = null;
     }
-    if (!onizlemeBulundu) {
-        document.getElementById('karAlaniDeger').textContent = '—';
-        document.getElementById('karOrani').textContent = '—';
-    }
+    canliTileVar = false;
+    sonBolgeDetay = {};
+    Object.values(havzaLayers).forEach(layer => layer.closeTooltip());
+    poligonStilleriniGuncelle();
+    document.getElementById('karAlaniDeger').textContent = '—';
+    document.getElementById('karOrani').textContent = '—';
+    document.querySelectorAll('[id^="kart-val-"], [id^="kart-meta-"]').forEach(el => el.textContent = '—');
     document.getElementById('goruntuSayisi').textContent = '—';
 
-    const istekNo = ++aktifIstekNo;
+    const canli = document.getElementById('canli');
+    if (!navigator.onLine) canli.checked = false;
+    const arsiv = canli.checked ? 0 : 1;
+    if (canli.checked) canliZamanAsimi = setTimeout(arsiveGec, 45000);
     document.getElementById('mapStatus').innerHTML = '<span class="status-dot loading"></span><span>Sentinel-2 Katmanı Yükleniyor...</span>';
 
-    fetch(`/api/ndsi-tile?bolge=${encodeURIComponent(secilenBolge)}&yil=${secilenYil}&ay=${secilenAy}`)
-        .then(r => r.json())
+    fetch(`/api/ndsi-tile?bolge=${encodeURIComponent(secilenBolge)}&yil=${secilenYil}&ay=${secilenAy}&arsiv=${arsiv}`, {
+        signal: haritaIstegi.signal
+    })
+        .then(r => {
+            if (!r.ok) throw new Error('Katman alınamadı');
+            return r.json();
+        })
         .then(data => {
             if (istekNo !== aktifIstekNo) return;
 
-            if (ndsiTileLayer) {
-                leafletMap.removeLayer(ndsiTileLayer);
-                ndsiTileLayer = null;
-            }
-
-            if (data.bolge_detay && Object.keys(data.bolge_detay).length > 0) {
-                sonBolgeDetay = data.bolge_detay;
-            }
-
+            sonBolgeDetay = data.bolge_detay || {};
             if (data.kar_alani_km2 !== null && data.kar_alani_km2 !== undefined) {
                 document.getElementById('karAlaniDeger').textContent = data.kar_alani_km2.toLocaleString('tr-TR');
-                document.getElementById('karOrani').textContent = `%${data.kar_orani_yuzde}`;
+                document.getElementById('karOrani').textContent = `%${data.kar_orani_yuzde.toLocaleString('tr-TR')}`;
             }
 
             if (data.bolge_detay && Object.keys(data.bolge_detay).length > 0) {
-                const kaynakEtiket = data.tile_url ? 'Canlı S2' : 'Arşiv S2';
+
                 Object.entries(data.bolge_detay).forEach(([k, info]) => {
+                    const kaynakEtiket = info.canli ? 'Canlı S2' : 'Arşiv S2';
                     const vEl = document.getElementById(`kart-val-${k}`);
                     const mEl = document.getElementById(`kart-meta-${k}`);
                     if (vEl) vEl.textContent = `${info.kar_alani_km2.toLocaleString('tr-TR')} km²`;
@@ -434,11 +449,26 @@ function haritaGuncelle() {
 
             if (data.tile_url) {
                 canliTileVar = true;
-                ndsiTileLayer = L.tileLayer(data.tile_url, { opacity: 0.78 }).addTo(leafletMap);
+                ndsiTileLayer = L.tileLayer(data.tile_url, { pane: 'kar', opacity: 0.85 });
+                ndsiTileLayer.once('tileerror', () => {
+                    if (istekNo !== aktifIstekNo) return;
+                    arsiveGec();
+                });
                 document.getElementById('goruntuSayisi').textContent = `${data.goruntu_sayisi} sahne`;
-                document.getElementById('mapStatus').innerHTML = '<span class="status-dot active"></span><span>Canlı Sentinel-2 Katmanı Yüklendi</span>';
+                ndsiTileLayer.once('load', () => {
+                    if (istekNo !== aktifIstekNo) return;
+                    clearTimeout(canliZamanAsimi);
+                    const canliAlan = secilenBolge === 'tumu'
+                        ? Object.values(sonBolgeDetay).every(d => d.canli)
+                        : sonBolgeDetay[secilenBolge]?.canli;
+                    document.getElementById('mapStatus').textContent = canliAlan
+                        ? 'Canlı Sentinel-2' : 'Canlı görüntü · Arşiv alanı';
+                });
+                ndsiTileLayer.addTo(leafletMap);
             } else {
+                clearTimeout(canliZamanAsimi);
                 canliTileVar = false;
+                canli.checked = false;
                 document.getElementById('goruntuSayisi').textContent = data.goruntu_sayisi ? `${data.goruntu_sayisi} sahne` : '0 sahne';
                 const durumMesaj = data.mesaj
                     ? data.mesaj
@@ -449,6 +479,10 @@ function haritaGuncelle() {
         })
         .catch(() => {
             if (istekNo !== aktifIstekNo) return;
+            if (canli.checked) {
+                arsiveGec();
+                return;
+            }
             canliTileVar = false;
             document.getElementById('mapStatus').innerHTML = '<span class="status-dot"></span><span>Katman yüklenemedi</span>';
             poligonStilleriniGuncelle();
@@ -500,7 +534,7 @@ function aylikGrafiginiCiz(yil) {
             adet[m - 1]++;
         }
     });
-    const yilVeri = toplam.map((s, i) => adet[i] > 0 ? Math.round(s / adet[i]) : 0);
+    const yilVeri = toplam.map((s, i) => adet[i] > 0 ? Math.round(s / adet[i]) : null);
     const renk = secilenBolge === 'tumu' ? '#1B4965' : (BOLGELER_META[secilenBolge]?.renk || '#1B4965');
 
     const ctx = document.getElementById('aylikGrafik').getContext('2d');

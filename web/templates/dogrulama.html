@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}KarİZ — Bilimsel doğrulama{% endblock %}
+{% block head_extra %}
+<style>
+.validation { display:grid; gap:24px; padding-block:32px; grid-template-columns:minmax(0,1fr) }
+.validation .chart-card { overflow-x:auto; min-width:0 }
+.validation table { width:100%; border-collapse:collapse; font-size:.9rem; white-space:nowrap }
+.validation th,.validation td { text-align:right; padding:11px 12px; border-bottom:1px solid #e0ebee; font-variant-numeric:tabular-nums }
+.validation th { background:#edf5f6; color:#234c62 }
+.validation tr > :first-child { text-align:left }
+.validation tr:hover { background:#f4f9fa }
+.validation p { color:#475569; margin:10px 0 16px; line-height:1.6 }
+.validation a { color:#126579; text-decoration:underline }
+.validation .gain { color:#116b57; font-weight:600 }
+.validation .loss { color:#a43f22; font-weight:600 }
+</style>
+{% endblock %}
+{% macro num(n, digits=2) -%}{{ ('%.*f'|format(digits,n))|replace('.', ',') }}{%- endmacro %}
+{% block content %}
+<section class="page-hero"><div class="container">
+    <h1 class="page-title">Tahminler ne kadar güvenilir?</h1>
+    <p class="page-subtitle">Yedi gün sonrasının günlük debisini geçmiş verilerle sınadık. GloFAS ve DSİ karşılaştırmaları farklı dönemleri kapsıyor.</p>
+</div></section>
+<main class="container validation">
+<section class="chart-card">
+    <h2>Kar verisinin katkısı</h2>
+    <p>2023–2026 testinde ortalama mutlak hata (MAE, m³/s). Düşük hata daha iyidir. Son gün sütunu, debinin yedi gün boyunca aynı kaldığı varsayımını gösterir. Kazanç, A modeline kar verisi eklendiğinde hatanın yüzde kaç azaldığını gösterir.</p>
+    <table><thead><tr><th>Havza</th><th>Model</th><th>Hafta</th><th>Son gün</th><th>A · Karsız</th><th>B · Karlı</th><th>Kazanç</th><th>%95 aralık</th></tr></thead>
+    <tbody>{% for r in deney %}
+    <tr><td>{{ bolgeler[r.havza_kodu].havza_adi }}</td><td>{{ r.model }}</td><td>{{ r.test_n }}</td>
+    <td>{{ num(r.MAE_son_gun) }}</td><td>{{ num(r.MAE_A) }}</td><td>{{ num(r.MAE_B) }}</td>
+    <td class="{{ 'gain' if r.A_karsisinda_B_kazanc_pct > 0 else 'loss' }}">{{ num(r.A_karsisinda_B_kazanc_pct) }}%</td>
+    <td>{{ num(r.A_alt95) }}% … {{ num(r.A_ust95) }}%</td></tr>
+    {% else %}<tr><td colspan="8">Deney dosyası bulunamadı.</td></tr>{% endfor %}</tbody></table>
+    <p>Güven aralıkları aynı sekiz haftalık blokların 4.000 kez yeniden örneklenmesine dayanır. Aralık sıfırı içeriyorsa katkının yönü belirsizdir.</p>
+</section>
+<section class="chart-card">
+    <h2>İlkbaharda kar örtüsü ve debi</h2>
+    <p>Mart–mayıs döneminde kar örtüsündeki azalma ile haftalık ortalama debideki değişimin Pearson korelasyonu. Pozitif değerler, kar azalırken debinin artma eğilimini gösterir. Yağış ve baraj etkileri ayrıştırılmadı.</p>
+    <div style="height:350px"><canvas id="gecikme" aria-label="Aynı haftadan 28 güne kadar yedi havzanın korelasyonları"></canvas></div>
+    <p>2019–2026 GloFAS verileri · Lejanttan havzaları açıp kapatabilirsiniz. Gecikmeler erime suyunun kesin ulaşım süresini göstermez.</p>
+</section>
+<section class="chart-card">
+    <h2>DSİ ölçümleriyle karşılaştırma</h2>
+    <p>2019–2021 döneminde aynı günlere ait GloFAS ve istasyon debileri. Konum farkı ortalama hatayı etkileyebilir. Yanlılık, GloFAS değerinden ölçüm çıkarılarak hesaplandı.</p>
+    {% set adlar = {'E03A017':'Akçasusurluk · 4,9 km','D15A290':'Dikmencik · 11,9 km','D18A045':'Tuzla · 24,4 km'} %}
+    <table><thead><tr><th>İstasyon ve mesafe</th><th>Gün</th><th>r</th><th>MAE (m³/s)</th><th>Yanlılık (m³/s)</th><th>NSE</th></tr></thead><tbody>
+    {% for r in dsi if r.seri == 'glofas' %}
+    <tr><td>{{ adlar[r.istasyon] }}</td><td>{{ r.n }}</td><td>{{ num(r.r,3) }}</td><td>{{ num(r.mae) }}</td><td>{{ num(r.yanlilik) }}</td><td>{{ num(r.nse,3) }}</td></tr>
+    {% else %}<tr><td>İstasyon kayıtları bulunamadı.</td></tr>{% endfor %}</tbody></table>
+    <p>2019 verileriyle eğitilen modeller için 2020–2021 dönemindeki 90 hedef tarihin MAE değerleri (m³/s). Üç istasyonda da son DSİ ölçümünü kullanmak en düşük hatayı verdi.</p>
+    <table><thead><tr><th>İstasyon</th><th>Son DSİ</th><th>Son GloFAS</th><th>Ridge A</th><th>Ridge B</th><th>XGB A</th><th>XGB B</th></tr></thead><tbody>
+    {% for code, rows in dsi|groupby('istasyon') %}
+    <tr><td>{{ code }}</td>{% for key in ['dsi_son','glofas_son','Ridge_A','Ridge_B','XGB_A','XGB_B'] %}
+    <td>{{ num((rows|selectattr('seri','eq',key)|first).mae) }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+    <p><a href="https://www.dsi.gov.tr/sayfa/detay/744">DSİ Akım Gözlem Yıllıkları</a> · Son ölçüm Eylül 2021</p>
+</section>
+<section class="chart-card">
+    <h2>Modelde kullanılan son kayıtlar</h2>
+    <p>Sentinel-2 için son geçerli hafta, ERA5-Land için son girdi ve GloFAS için son hedef gün gösterilir. NASA POWER aylık yağış serisi {{ nasa }} dönemine kadar uzanır.</p>
+    <table><thead><tr><th>Havza</th><th>Sentinel-2</th><th>ERA5-Land</th><th>GloFAS</th></tr></thead><tbody>
+    {% for kod, dates in tarihler.items() %}<tr><td>{{ bolgeler[kod].havza_adi }}</td>{% for date in dates %}<td>{{ date }}</td>{% endfor %}</tr>{% endfor %}
+    </tbody></table>
+</section>
+</main>
+{% endblock %}
+{% block scripts %}
+<script>
+const veriler = {{ gecikme | selectattr('kaynak','eq','GloFAS') | list | tojson }};
+const havzalar = {{ bolgeler | tojson }};
+const seriler = Object.entries(havzalar).map(([kod, bilgi]) => ({
+    label: bilgi.havza_adi,
+    data: veriler.filter(v => v.havza === kod).sort((a,b) => a.gun-b.gun).map(v => v.r),
+    borderColor: bilgi.renk, backgroundColor: bilgi.renk, borderWidth: 2, pointRadius: 4
+}));
+new Chart(document.getElementById('gecikme'), {
+    type: 'line',
+    data: {labels:['Aynı hafta','7 gün','14 gün','21 gün','28 gün'],datasets:seriler},
+    options: {maintainAspectRatio:false, scales:{y:{title:{display:true,text:'Pearson r'}}},
+        interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom'}}}
+});
+</script>
+{% endblock %}

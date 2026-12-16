@@ -24,7 +24,7 @@
                 {% for kod, b in bolgeler.items() %}
                 <button class="btn-bolge" data-bolge="{{ kod }}">
                     <span class="bolge-dot" style="background:{{ b.renk }};"></span>
-                    {{ b.bolge_adi }} ({{ b.havza_adi.split(' ')[0] }})
+                    {{ b.bolge_adi }} ({{ b.havza_adi.replace(' Havzası', '') }})
                 </button>
                 {% endfor %}
             </div>

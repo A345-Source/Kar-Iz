@@ -7,7 +7,7 @@
         <div class="page-badge page-badge-warn">METEOROLOJİK KURAKLIK İNDEKSİ · 7 COĞRAFİ BÖLGE · NASA POWER (2015–2026)</div>
         <h1 class="page-title">7 Bölge Standartlaştırılmış Yağış İndeksi (SPI) İzleme</h1>
         <p class="page-subtitle">
-            McKee et al. (1993) yöntemiyle NASA POWER 2015–2026 aylık yağış verilerinden 7 coğrafi bölge için hesaplanan SPI-3, SPI-6 ve SPI-12 göstergeleri.
+            McKee vd. (1993) yaklaşımından uyarlanan, takvim aylarını birlikte değerlendiren yaklaşık SPI hesabı. NASA POWER 2015–2026 aylık yağış verilerinden 7 coğrafi bölge için hesaplanan SPI-3, SPI-6 ve SPI-12 göstergeleri.
         </p>
     </div>
 </section>
@@ -33,7 +33,7 @@
                 {% for kod, bilgi in havzalar.items() %}
                 <button class="btn-bolge btn-havza {% if kod == 'dogu_anadolu' %}active{% endif %}" data-kod="{{ kod }}">
                     <span class="bolge-dot" style="background:{{ bilgi.renk }};"></span>
-                    {{ bilgi.bolge_adi }} ({{ bilgi.havza_adi.split(' ')[0] }})
+                    {{ bilgi.bolge_adi }} ({{ bilgi.havza_adi.replace(' Havzası', '') }})
                 </button>
                 {% endfor %}
             </div>
@@ -54,7 +54,7 @@
                 </div>
 
                 <div class="spi-detay-kart">
-                    <h4 style="margin-bottom:0.6rem;" id="sonDonemBaslik">Güncel SPI Değerleri</h4>
+                    <h4 style="margin-bottom:0.6rem;" id="sonDonemBaslik">Son kayıtlı SPI Değerleri</h4>
                     <table class="spi-tablo">
                         <thead><tr><th>Ölçek</th><th>Değer</th><th>Durum</th></tr></thead>
                         <tbody>
@@ -101,7 +101,7 @@
                 <div class="chart-card">
                     <div class="chart-header">
                         <div class="chart-title-group">
-                            <h3>7 Coğrafi Bölge — Güncel SPI-3 Karşılaştırması</h3>
+                            <h3>7 Coğrafi Bölge — Son kayıtlı SPI-3 Karşılaştırması</h3>
                             <span class="chart-subtitle">Son dönem meteorolojik nem/kuraklık durumu</span>
                         </div>
                     </div>
@@ -156,7 +156,7 @@ function havzaGuncelle(havza) {
 
     if (tumKuraklikDurumu[havza]) {
         const d = tumKuraklikDurumu[havza];
-        document.getElementById('sonDonemBaslik').textContent = `Güncel SPI Değerleri (${d.yil}-${String(d.ay).padStart(2,'0')})`;
+        document.getElementById('sonDonemBaslik').textContent = `Son kayıtlı SPI Değerleri (${d.yil}-${String(d.ay).padStart(2,'0')})`;
         gaugeGuncelle(d.SPI_3, spiEtiketBul(d.SPI_3), spiRenkBul(d.SPI_3));
         document.getElementById('spi3Deger').textContent = d.SPI_3.toFixed(3);
         document.getElementById('spi6Deger').textContent = d.SPI_6.toFixed(3);

@@ -28,7 +28,7 @@
                     {% for kod, b in bolgeler.items() %}
                     <button type="button" class="btn-bolge {% if kod == 'dogu_anadolu' %}active{% endif %}" data-bolge="{{ kod }}">
                         <span class="bolge-dot" style="background:{{ b.renk }};"></span>
-                        {{ b.bolge_adi }} ({{ b.havza_adi.split(' ')[0] }})
+                        {{ b.bolge_adi }} ({{ b.havza_adi.replace(' Havzası', '') }})
                     </button>
                     {% endfor %}
                 </div>
@@ -38,9 +38,6 @@
                 <label for="tarihSecim">Tarih</label>
                 <select id="tarihSecim" class="secim-kutusu">
                     <option value="">-- Tarih seçin --</option>
-                    {% for t in tarihler %}
-                    <option value="{{ t }}" {% if t == '2024-02-05' %}selected{% endif %}>{{ t }}</option>
-                    {% endfor %}
                 </select>
             </div>
 
@@ -52,6 +49,8 @@
                 <div class="sonuc-baslik">
                     <h3 id="sonucBaslik">2. Tahmin Sonucu</h3>
                     <span class="tarih-etiket" id="sonucTarih"></span>
+                    <p class="chart-subtitle">Model B tahminine en güçlü katkılar (m³/s)</p>
+                    <p id="katkilar"></p>
                 </div>
 
                 <div class="metrik-satir">
@@ -69,7 +68,7 @@
                     </div>
                     <div class="metrik-kutu" style="border-top-color:#0F233C;">
                         <div class="metrik-deger" id="degerGercek">—</div>
-                        <div class="metrik-etiket">Gerçek GloFAS<br>(Q_t+7)</div>
+                        <div class="metrik-etiket">GloFAS yeniden analizi<br>(Q_t+7)</div>
                     </div>
                 </div>
 
@@ -107,12 +106,25 @@ document.addEventListener('DOMContentLoaded', function() {
     const btn = document.getElementById('tahminEtBtn');
     const sonuc = document.getElementById('sonucAlani');
 
-    btn.disabled = !secim.value;
+    const tarihler = {{ tarihler | tojson }};
+    let istek = 0;
+    function tarihleriYukle() {
+        const eski = secim.value;
+        const liste = tarihler[secilenBolge] || [];
+        secim.replaceChildren(...liste.map(t => new Option(t, t)));
+        if (liste.includes(eski)) secim.value = eski;
+        if (!liste.length) secim.add(new Option('Kayıt bulunamadı', ''));
+        btn.disabled = !liste.length;
+        sonuc.style.display = 'none';
+        istek++;
+    }
+    tarihleriYukle();
 
     document.querySelectorAll('#basitBolgeButtons .btn-bolge').forEach(b => {
         b.addEventListener('click', function() {
             secilenBolge = this.dataset.bolge;
             document.querySelectorAll('#basitBolgeButtons .btn-bolge').forEach(x => x.classList.toggle('active', x.dataset.bolge === secilenBolge));
+            tarihleriYukle();
             if (secim.value) tahminCalistir();
         });
     });
@@ -125,6 +137,7 @@ document.addEventListener('DOMContentLoaded', function() {
     btn.addEventListener('click', tahminCalistir);
 
     function tahminCalistir() {
+        const no = ++istek;
         const tarih = secim.value;
         if (!tarih) return;
         btn.textContent = 'Hesaplanıyor...';
@@ -133,13 +146,15 @@ document.addEventListener('DOMContentLoaded', function() {
         fetch(`/api/basit-tahmin?bolge=${encodeURIComponent(secilenBolge)}&tarih=${encodeURIComponent(tarih)}`)
             .then(r => r.json())
             .then(data => {
+                if (no !== istek) return;
                 btn.textContent = 'Tahmin Yap';
                 btn.disabled = false;
 
                 if (data.hata) { alert('Hata: ' + data.hata); return; }
 
                 document.getElementById('sonucBaslik').textContent = `2. Tahmin Sonucu — ${data.havza}`;
-                document.getElementById('sonucTarih').textContent = data.tarih;
+                document.getElementById('sonucTarih').textContent = data.donem + ' · ' + data.tarih + ' → ' + data.hedef_tarihi;
+                document.getElementById('katkilar').textContent = data.etkiler.slice(0, 3).map(e => e.ad + ' ' + e.deger.toLocaleString('tr-TR', {signDisplay:'always'})).join(' · ');
                 document.getElementById('degerA').textContent = data.tahmin_A_m3s + ' m³/s';
                 document.getElementById('degerB').textContent = data.tahmin_B_m3s + ' m³/s';
                 document.getElementById('degerFark').textContent = (data.fark_m3s >= 0 ? '+' : '') + data.fark_m3s + ' m³/s';
@@ -157,6 +172,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 sonuc.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             })
             .catch(err => {
+                if (no !== istek) return;
                 btn.textContent = 'Tahmin Yap';
                 btn.disabled = false;
                 alert('Sunucu hatası: ' + err);
@@ -172,7 +188,7 @@ function cizGrafik(degerA, degerB, gercek) {
     const data = [degerA, degerB];
     const colors = ['#94A3B8', '#157F73'];
     if (gercek !== null && gercek !== undefined) {
-        labels.push('Gerçek GloFAS (Q_t+7)');
+        labels.push('GloFAS yeniden analizi (Q_t+7)');
         data.push(gercek);
         colors.push('#0F233C');
     }

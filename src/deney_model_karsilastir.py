@@ -95,7 +95,7 @@ def tek_bolge_deney_yurut(bolge_kod, bolge_bilgi):
     if not os.path.exists(veri_dosyasi):
         raise FileNotFoundError(f"Veri dosyasi bulunamadi: {veri_dosyasi}")
 
-    df = pd.read_csv(veri_dosyasi, encoding='utf-8-sig')
+    df = pd.read_csv(veri_dosyasi, encoding='utf-8-sig', float_precision='round_trip')
     df['tarih'] = pd.to_datetime(df['tarih'])
     df = df.sort_values('tarih').dropna(subset=['akis_lag2', 'hedef_akis_7g']).reset_index(drop=True)
 
@@ -107,12 +107,12 @@ def tek_bolge_deney_yurut(bolge_kod, bolge_bilgi):
         s2_era5_corr = 0.0
 
     # Kronolojik veri ayrımı (2019-2022 eğitim, 2023+ bağımsız test)
-    train_df = df[df['yil'] <= 2022].copy()
+    train_df = df[df.tarih + pd.Timedelta(days=7) < pd.Timestamp('2023-01-01')].copy()
     test_df = df[df['yil'] >= 2023].copy()
 
     y_train = train_df['hedef_akis_7g'].values
     y_test = test_df['hedef_akis_7g'].values
-    y_pred_base = test_df['akis_m3s'].values
+    y_pred_base = test_df['son_gun'].values
 
     oznitelik_A = ['akis_m3s', 'akis_lag1', 'akis_lag2', 'sicaklik', 'yagis', 'sicaklik_ort7', 'yagis_toplam7']
     oznitelik_B = oznitelik_A + ['kar_alani_km2', 'kar_degisim_7g', 'kar_sicaklik_etkilesim']
@@ -140,7 +140,8 @@ def tek_bolge_deney_yurut(bolge_kod, bolge_bilgi):
         subsample=0.8,
         colsample_bytree=0.8,
         reg_lambda=5.0,
-        random_state=42
+        random_state=42,
+        n_jobs=2
     )
     model_A = XGBRegressor(**xgb_params)
     model_A.fit(X_train_A, y_train)
@@ -179,8 +180,12 @@ def tek_bolge_deney_yurut(bolge_kod, bolge_bilgi):
     mevsim_kis = _iyilesme_hesapla(y_test[test_kis], y_pred_A[test_kis], y_pred_B[test_kis])
     mevsim_yaz_guz = _iyilesme_hesapla(y_test[test_yaz_guz], y_pred_A[test_yaz_guz], y_pred_B[test_yaz_guz])
 
-    genel_xgb_iyilesme = round(((m_A['MAE'] - m_B['MAE']) / m_A['MAE']) * 100.0, 2) if m_A['MAE'] > 0 else 0.0
-    genel_ridge_iyilesme = round(((m_ridge_A['MAE'] - m_ridge_B['MAE']) / m_ridge_A['MAE']) * 100.0, 2) if m_ridge_A['MAE'] > 0 else 0.0
+    def kazanc(tahmin_a, tahmin_b):
+        hata_a = mean_absolute_error(y_test, tahmin_a)
+        return round(100 * (1 - mean_absolute_error(y_test, tahmin_b) / hata_a), 2) if hata_a else 0
+
+    genel_xgb_iyilesme = kazanc(y_pred_A, y_pred_B)
+    genel_ridge_iyilesme = kazanc(y_pred_ridge_A, y_pred_ridge_B)
 
     tahmin_df = pd.DataFrame({
         'bolge': bolge_kod,
@@ -207,7 +212,7 @@ def tek_bolge_deney_yurut(bolge_kod, bolge_bilgi):
         )
 
     # Bölgeye özgü GloFAS akış yüzdelikleri (tahmin risk eşikleri ve varsayılan form değerleri için)
-    akis_serisi = df['akis_m3s'].dropna()
+    akis_serisi = train_df['hedef_akis_7g'].dropna()
     q10 = round(float(np.percentile(akis_serisi, 10)), 1)
     q20 = round(float(np.percentile(akis_serisi, 20)), 1)
     q50 = round(float(np.percentile(akis_serisi, 50)), 1)
@@ -238,6 +243,8 @@ def tek_bolge_deney_yurut(bolge_kod, bolge_bilgi):
         },
         'akis_esikleri': {'q10': q10, 'q20': q20, 'q50': q50, 'q90': q90},
         'varsayilan_girdiler': {
+            'onceki_sicaklik': round(2 * ornek_satir.sicaklik_ort7 - ornek_satir.sicaklik, 2),
+            'onceki_yagis': round(ornek_satir.yagis_toplam7 - ornek_satir.yagis, 2),
             'akis_t': round(float(ornek_satir['akis_m3s']), 1),
             'akis_lag1': round(float(ornek_satir['akis_lag1']), 1),
             'akis_lag2': round(float(ornek_satir['akis_lag2']), 1),

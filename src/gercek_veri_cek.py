@@ -185,54 +185,45 @@ def glofas_akis_cek(bolge_kod, bolge_bilgi, baslangic="2019-01-01", bitis=None):
 
 def bolge_verisi_isle(bolge_kod, bolge_bilgi, gee_df, glofas_df, alan_km2):
     """GEE haftalık ve GloFAS günlük verilerini veri sızıntısız 7 günlük pencerelerde birleştirir."""
-    glofas_df = glofas_df.sort_values('tarih').copy()
-    gee_df = gee_df.copy()
-    gee_df['tarih'] = pd.to_datetime(gee_df['tarih'])
+    gee = gee_df.copy()
+    gee['tarih'] = pd.to_datetime(gee.tarih)
+    # Uydu penceresi [başlangıç, başlangıç + 7). Yılın 53. penceresi ocakla çakışır.
+    gee = gee[gee.tarih.dt.dayofyear <= 364].sort_values('tarih')
+    gee.index = gee.tarih + pd.Timedelta(days=6)
+    if (gee.index.to_series().diff() < pd.Timedelta(days=7)).any():
+        raise ValueError('Uydu haftaları çakışıyor')
+    flow = glofas_df.set_index('tarih').akis_m3s.sort_index().asfreq('D')
+    weekly = flow.rolling(7).mean()
+    df = pd.DataFrame(index=gee.index)
+    df['bolge'] = bolge_kod
+    df['bolge_adi'] = bolge_bilgi['bolge_adi']
+    df['havza_adi'] = bolge_bilgi['havza_adi']
+    df['tarih'] = df.index
+    df['yil'] = df.index.year
+    df['ay'] = df.index.month
+    df['sicaklik'] = gee.era5_sicaklik_C
+    df['yagis'] = gee.era5_yagis_mm
+    df['era5_kar_orani'] = gee.era5_kar_orani
+    df['s2_kar_orani_ham'] = gee.s2_kar_orani
+    df['s2_gecerli_oran'] = gee.s2_gecerli_oran.fillna(0)
+    df['s2_goruntu_sayisi'] = gee.s2_goruntu_sayisi
+    df['akis_m3s'] = weekly
+    df['son_gun'] = flow
+    df['hedef_akis_7g_ort'] = weekly.shift(-7)
+    df['hedef_akis_7g'] = flow.shift(-7)
+    df['akis_lag1'] = weekly.shift(7)
+    df['akis_lag2'] = weekly.shift(14)
+    df['kalite_bayragi'] = (df.s2_gecerli_oran >= 0.15).astype(int)
+    df['kar_orani'] = gee.s2_kar_orani.where(df.kalite_bayragi == 1).ffill()
+    df['kar_alani_km2'] = df.kar_orani * alan_km2
+    df['sicaklik_ort7'] = df.sicaklik.rolling(2).mean()
+    df['yagis_toplam7'] = df.yagis.rolling(2).sum()
+    df['kar_degisim_7g'] = df.kar_alani_km2.diff()
+    df['kar_sicaklik_etkilesim'] = df.sicaklik.clip(lower=0) * df.kar_alani_km2 / 1000
+    required = ['hedef_akis_7g', 'son_gun', 'akis_m3s', 'akis_lag1', 'akis_lag2',
+                'sicaklik_ort7', 'yagis_toplam7', 'kar_degisim_7g']
+    df_temiz = df.dropna(subset=required).reset_index(drop=True)
 
-    birlesik_kayitlar = []
-    for _, row in gee_df.iterrows():
-        t = row['tarih']
-        gecmis_akis = glofas_df[(glofas_df['tarih'] >= t - pd.Timedelta(days=6)) & (glofas_df['tarih'] <= t)]['akis_m3s'].mean()
-        gelecek_akis = glofas_df[(glofas_df['tarih'] > t) & (glofas_df['tarih'] <= t + pd.Timedelta(days=7))]['akis_m3s'].mean()
-        t_7_akis = glofas_df[glofas_df['tarih'] == t + pd.Timedelta(days=7)]['akis_m3s']
-        hedef_noktasal = float(t_7_akis.iloc[0]) if len(t_7_akis) > 0 else np.nan
-
-        s2_oran = row.get('s2_kar_orani')
-        gecerli = row.get('s2_gecerli_oran')
-        gecerli = float(gecerli) if pd.notna(gecerli) else 0.0
-
-        birlesik_kayitlar.append({
-            'bolge': bolge_kod,
-            'bolge_adi': bolge_bilgi['bolge_adi'],
-            'havza_adi': bolge_bilgi['havza_adi'],
-            'tarih': t,
-            'yil': t.year,
-            'ay': t.month,
-            'sicaklik': row.get('era5_sicaklik_C'),
-            'yagis': row.get('era5_yagis_mm'),
-            'era5_kar_orani': row.get('era5_kar_orani'),
-            's2_kar_orani_ham': s2_oran,
-            's2_gecerli_oran': gecerli,
-            's2_goruntu_sayisi': row.get('s2_goruntu_sayisi', 0),
-            'akis_m3s': gecmis_akis,
-            'hedef_akis_7g_ort': gelecek_akis,
-            'hedef_akis_7g': hedef_noktasal
-        })
-
-    df = pd.DataFrame(birlesik_kayitlar).sort_values('tarih').reset_index(drop=True)
-    df['kalite_bayragi'] = np.where(df['s2_gecerli_oran'] >= 0.15, 1.0, 0.0)
-    df['kar_orani'] = np.where(df['s2_gecerli_oran'] >= 0.15, df['s2_kar_orani_ham'], np.nan)
-    df['kar_orani'] = df['kar_orani'].ffill().bfill().fillna(0.0)
-    df['kar_alani_km2'] = df['kar_orani'] * alan_km2
-
-    df['akis_lag1'] = df['akis_m3s'].shift(1)
-    df['akis_lag2'] = df['akis_m3s'].shift(2)
-    df['sicaklik_ort7'] = df['sicaklik'].rolling(2, min_periods=1).mean()
-    df['yagis_toplam7'] = df['yagis'].rolling(2, min_periods=1).sum()
-    df['kar_degisim_7g'] = df['kar_alani_km2'] - df['kar_alani_km2'].shift(1)
-    df['kar_sicaklik_etkilesim'] = np.maximum(0.0, df['sicaklik']) * df['kar_alani_km2'] / 1000.0
-
-    df_temiz = df.dropna(subset=['hedef_akis_7g', 'akis_lag1', 'akis_lag2', 'sicaklik', 'yagis', 'kar_degisim_7g']).reset_index(drop=True)
     cikti_yol = os.path.join(BOLGE_ISLENMIS_DIZINI, f'{bolge_kod}_deney_verisi.csv')
     df_temiz.to_csv(cikti_yol, index=False, encoding='utf-8-sig')
 
@@ -378,8 +369,15 @@ if __name__ == '__main__':
     parser.add_argument('--workers', type=int, default=3, help='Paralel bolge sayisi')
     parser.add_argument('--bolge', type=str, default=None, help='Sadece tek bolge kodu cek')
     parser.add_argument('--birlestir-only', action='store_true', help='Sadece mevcut bolge dosyalarini birlestir')
+    parser.add_argument('--yerel', action='store_true', help='Ham CSV dosyalarından yeniden işle')
     args = parser.parse_args()
-    if args.birlestir_only:
+    if args.yerel:
+        for kod, bilgi in BOLGELER.items():
+            gee = pd.read_csv(os.path.join(BOLGE_HAM_DIZINI, f'{kod}_gee_haftalik.csv'))
+            akis = pd.read_csv(os.path.join(BOLGE_HAM_DIZINI, f'{kod}_glofas_gunluk.csv'), parse_dates=['tarih'])
+            bolge_verisi_isle(kod, bilgi, gee, akis, bilgi['alan_km2'])
+        birlestir_mevcut_bolgeler()
+    elif args.birlestir_only:
         birlestir_mevcut_bolgeler()
     else:
         ana_veri_cek(force=args.force, max_workers=args.workers, sadece_bolge=args.bolge)

@@ -12,98 +12,100 @@
     "akis": "Copernicus CEMS GloFAS v4 Reanaliz (Kemah 39.6N, 38.9E)",
     "havza": "WWF/HydroSHEDS Level-6 (HYBAS_ID 2060668190, 22703.9 km2)",
     "veri_turu": "GERCEK UYDU VE REANALIZ VERISI (Sentetik degildir)",
-    "egitim_donemi": "2019-01-15 / 2022-12-31 (n=210)",
-    "test_donemi": "2023-01-01 / 2026-11-26 (n=207)",
-    "s2_era5_kar_korelasyonu": 0.957,
+    "egitim_donemi": "2019-01-21 / 2022-12-23 (n=205)",
+    "test_donemi": "2023-01-07 / 2026-11-25 (n=203)",
+    "s2_era5_kar_korelasyonu": 0.958,
     "s2_gecerli_hafta_yuzdesi": 95.4,
-    "toplam_goruntu_sayisi": 12737
+    "toplam_goruntu_sayisi": 12479
   },
   "akis_esikleri": {
-    "q10": 8.6,
-    "q20": 12.9,
-    "q50": 35.0,
-    "q90": 208.8
+    "q10": 7.5,
+    "q20": 10.6,
+    "q50": 22.6,
+    "q90": 174.2
   },
   "varsayilan_girdiler": {
-    "akis_t": 79.1,
-    "akis_lag1": 41.1,
-    "akis_lag2": 60.5,
-    "sicaklik": 1.9,
-    "yagis": 14.8,
-    "kar_alani": 11456.0,
-    "kar_degisim_7g": -1845.0
+    "onceki_sicaklik": -0.75,
+    "onceki_yagis": 19.52,
+    "akis_t": 72.4,
+    "akis_lag1": 40.7,
+    "akis_lag2": 66.1,
+    "sicaklik": 1.3,
+    "yagis": 25.2,
+    "kar_alani": 13301.0,
+    "kar_degisim_7g": -3905.0
   },
   "baseline": {
-    "MAE": 21.21,
-    "RMSE": 34.19,
-    "R2": 0.841,
-    "NSE": 0.841,
-    "PBIAS": -0.18
+    "MAE": 17.87,
+    "RMSE": 29.36,
+    "R2": 0.885,
+    "NSE": 0.885,
+    "PBIAS": 0.52
   },
   "ridge_A_kar_yok": {
-    "MAE": 16.7,
-    "RMSE": 27.04,
-    "R2": 0.901,
-    "NSE": 0.901,
-    "PBIAS": -2.38
+    "MAE": 19.94,
+    "RMSE": 31.59,
+    "R2": 0.866,
+    "NSE": 0.866,
+    "PBIAS": 2.79
   },
   "ridge_B_kar_var": {
-    "MAE": 15.61,
-    "RMSE": 23.94,
-    "R2": 0.922,
-    "NSE": 0.922,
-    "PBIAS": -0.79
+    "MAE": 17.48,
+    "RMSE": 26.61,
+    "R2": 0.905,
+    "NSE": 0.905,
+    "PBIAS": 4.07
   },
   "model_A_kar_yok": {
-    "MAE": 17.29,
-    "RMSE": 28.83,
-    "R2": 0.887,
-    "NSE": 0.887,
-    "PBIAS": -3.97
+    "MAE": 20.71,
+    "RMSE": 33.71,
+    "R2": 0.848,
+    "NSE": 0.848,
+    "PBIAS": 2.73
   },
   "model_B_kar_var": {
-    "MAE": 15.0,
-    "RMSE": 23.45,
-    "R2": 0.925,
-    "NSE": 0.925,
-    "PBIAS": 3.59
+    "MAE": 18.0,
+    "RMSE": 29.21,
+    "R2": 0.886,
+    "NSE": 0.886,
+    "PBIAS": 8.25
   },
-  "iyilesme_yuzdesi_genel": 13.24,
-  "iyilesme_yuzdesi_ridge": 6.53,
-  "iyilesme_yuzdesi_bahar": 4.85,
-  "iyilesme_yuzdesi_kis": 31.45,
+  "iyilesme_yuzdesi_genel": 13.07,
+  "iyilesme_yuzdesi_ridge": 12.34,
+  "iyilesme_yuzdesi_bahar": 8.27,
+  "iyilesme_yuzdesi_kis": 19.26,
   "mevsimsel": {
     "ilkbahar_erime": {
-      "MAE_A": 32.23,
-      "MAE_B": 30.67,
-      "MAE_fark_m3s": 1.56,
-      "MAE_iyilesme_yuzde": 4.85,
-      "RMSE_A": 43.39,
-      "RMSE_B": 38.15,
-      "RMSE_iyilesme_yuzde": 12.08,
+      "MAE_A": 40.26,
+      "MAE_B": 36.93,
+      "MAE_fark_m3s": 3.33,
+      "MAE_iyilesme_yuzde": 8.27,
+      "RMSE_A": 51.86,
+      "RMSE_B": 47.98,
+      "RMSE_iyilesme_yuzde": 7.5,
       "n": 52
     },
     "kis_birikim": {
-      "MAE_A": 13.84,
-      "MAE_B": 9.49,
-      "MAE_fark_m3s": 4.35,
-      "MAE_iyilesme_yuzde": 31.45,
-      "RMSE_A": 23.23,
-      "RMSE_B": 15.46,
-      "RMSE_iyilesme_yuzde": 33.45,
-      "n": 51
+      "MAE_A": 16.12,
+      "MAE_B": 13.01,
+      "MAE_fark_m3s": 3.1,
+      "MAE_iyilesme_yuzde": 19.26,
+      "RMSE_A": 26.33,
+      "RMSE_B": 20.28,
+      "RMSE_iyilesme_yuzde": 22.97,
+      "n": 47
     },
     "yaz_sonbahar": {
-      "MAE_A": 11.51,
-      "MAE_B": 9.86,
-      "MAE_fark_m3s": 1.65,
-      "MAE_iyilesme_yuzde": 14.32,
-      "RMSE_A": 21.18,
-      "RMSE_B": 15.79,
-      "RMSE_iyilesme_yuzde": 25.46,
+      "MAE_A": 13.0,
+      "MAE_B": 10.79,
+      "MAE_fark_m3s": 2.21,
+      "MAE_iyilesme_yuzde": 17.03,
+      "RMSE_A": 23.67,
+      "RMSE_B": 18.13,
+      "RMSE_iyilesme_yuzde": 23.39,
       "n": 104
     }
   },
-  "egitim_ornek_sayisi": 210,
-  "test_ornek_sayisi": 207
+  "egitim_ornek_sayisi": 205,
+  "test_ornek_sayisi": 203
 }

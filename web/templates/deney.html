@@ -15,7 +15,7 @@
 
 <section class="section">
     <div class="container">
-        <!-- 7 Bölge Özet Karşılaştırma Tablosu -->
+        <p style="margin-bottom:1rem"><a class="btn btn-primary" href="/dogrulama">DSİ ölçümleri, güven aralıkları ve kar gecikmesi →</a></p>
         <div class="chart-card" style="margin-bottom:1.5rem;">
             <div class="chart-header">
                 <div class="chart-title-group">
@@ -51,7 +51,7 @@
                 {% for kod, b in bolgeler.items() %}
                 <button class="btn-bolge {% if kod == 'dogu_anadolu' %}active{% endif %}" data-bolge="{{ kod }}">
                     <span class="bolge-dot" style="background:{{ b.renk }};"></span>
-                    {{ b.bolge_adi }} ({{ b.havza_adi.split(' ')[0] }})
+                    {{ b.bolge_adi }} ({{ b.havza_adi.replace(' Havzası', '') }})
                 </button>
                 {% endfor %}
             </div>
@@ -168,7 +168,7 @@
             <ul style="font-size:0.88rem; color:#475569; padding-left:1.25rem; line-height:1.65;">
                 <li><strong>NDSI bir su hacmi ölçüsü değildir:</strong> NDSI yalnızca yüzeydeki kar varlığını ölçer; kar derinliği veya Kar Su Eşdeğeri (SWE) yerine geçmez.</li>
                 <li><strong>Bölgesel kar rejimi farkı:</strong> Doğu Anadolu ve Karadeniz gibi yoğun kar rejimine sahip bölgelerde kar örtüsünün katkısı daha belirginken, Ege ve Akdeniz gibi yağmur ağırlıklı havzalarda etkisi daha sınırlı kalabilir.</li>
-                <li><strong>Akış verisinin niteliği:</strong> Kullanılan akış verisi Copernicus CEMS GloFAS v4 küresel yeniden analiz ürünüdür; fiziksel DSİ AGİ istasyonlarıyla kalibrasyon gelecek çalışma olarak planlanmıştır.</li>
+                <li><strong>Akış verisinin niteliği:</strong> Kullanılan akış verisi Copernicus CEMS GloFAS v4 küresel yeniden analiz ürünüdür; üç DSİ istasyonuyla ayrı bir karşılaştırma yapıldı.</li>
             </ul>
         </div>
     </div>
@@ -203,6 +203,7 @@ function deneyYukle(bolge) {
     fetch(`/api/deney-sonuclari?bolge=${encodeURIComponent(bolge)}`)
         .then(r => r.json())
         .then(veri => {
+            if (bolge !== secilenBolge) return;
             if (veri.tum_bolgeler) {
                 yediBolgeTablosuCiz(veri.tum_bolgeler, bolge);
                 bolgeNseGrafikCiz(veri.tum_bolgeler);
@@ -229,7 +230,7 @@ function deneyYukle(bolge) {
             document.getElementById('metrikNseXgbB').textContent = `RMSE: ${m.model_B_kar_var.RMSE} | NSE: ${m.model_B_kar_var.NSE}`;
 
             const satirlar = [
-                { ad: 'Referans (Persistence: Q_t+7 = Q_t)', kar: 'Yok', d: m.baseline },
+                { ad: 'Referans (son günün debisi)', kar: 'Yok', d: m.baseline },
                 { ad: 'Ridge Regresyon — Model A', kar: 'Yok', d: m.ridge_A_kar_yok },
                 { ad: 'Ridge Regresyon — Model B', kar: 'Var (NDSI)', d: m.ridge_B_kar_var, vurgu: true },
                 { ad: 'XGBoost — Model A', kar: 'Yok', d: m.model_A_kar_yok },

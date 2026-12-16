@@ -6,14 +6,9 @@
     <meta name="description" content="KarIZ - Uydu Tabanli Kar Ortusu Analizi ve Akis Riski Arastirmasi. TUBITAK 2204-A Cografya Projesi.">
     <title>{% block title %}KarİZ — Uydu Tabanlı Kar Örtüsü ve Akış Analizi{% endblock %}</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
+    <script src="/static/vendor/chart.js"></script>
+    <link rel="stylesheet" href="/static/vendor/leaflet.css">
+    <script src="/static/vendor/leaflet.js"></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     {% block head_extra %}{% endblock %}
 </head>
@@ -30,7 +25,8 @@
 
             <ul class="nav-links" id="navLinks">
                 <li><a href="/" class="nav-link {% if request.path == '/' %}active{% endif %}">Genel Bakış</a></li>
-                <li><a href="/bilimsel-deney" class="nav-link {% if request.path == '/bilimsel-deney' %}active{% endif %}">Model A / B Deneyi</a></li>
+                <li><a href="/bilimsel-deney" class="nav-link {% if request.path == '/bilimsel-deney' %}active{% endif %}">Deney</a></li>
+                <li><a href="/dogrulama" class="nav-link {% if request.path == '/dogrulama' %}active{% endif %}">Doğrulama</a></li>
                 <li><a href="/harita" class="nav-link {% if request.path == '/harita' %}active{% endif %}">NDSI Kar Haritası</a></li>
                 <li><a href="/analiz" class="nav-link {% if request.path == '/analiz' %}active{% endif %}">Zaman Serisi</a></li>
                 <li><a href="/tahmin" class="nav-link {% if request.path == '/tahmin' %}active{% endif %}">7 Günlük Tahmin</a></li>

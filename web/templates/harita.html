@@ -174,8 +174,8 @@ let aktifIstekNo = 0;
 document.addEventListener('DOMContentLoaded', function() {
     leafletMap = L.map('leafletMap').setView([39.1, 35.2], 6);
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO | ESA Sentinel-2 via GEE'
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors | ESA Sentinel-2 via GEE'
     }).addTo(leafletMap);
 
     // Tüm 7 HydroSHEDS havza sınırını yükle ve tıklanabilir yap

@@ -1,0 +1,61 @@
+<svg width="1100" height="750" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="arrowhead" markerWidth="12" markerHeight="9" refX="11" refY="4.5" orient="auto">
+      <polygon points="0 0, 12 4.5, 0 9" fill="#1565c0" />
+    </marker>
+    <style>
+      .bg { fill: #f4f7fc; }
+      .main-box { fill: #ffffff; stroke: #1565c0; stroke-width: 3; rx: 12; ry: 12; }
+      .sub-box { fill: #ffffff; stroke: #1565c0; stroke-width: 2.5; rx: 10; ry: 10; }
+      .main-title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 19px; font-weight: bold; fill: #1a1a2e; text-anchor: middle; }
+      .main-subtitle { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10px; fill: #546e7a; text-anchor: middle; }
+      .comp-title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 15px; font-weight: bold; fill: #1565c0; text-anchor: middle; }
+      .comp-desc { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10.5px; fill: #37474f; text-anchor: middle; }
+      .note { font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; fill: #546e7a; text-anchor: middle; font-style: italic; }
+    </style>
+  </defs>
+
+  <!-- Arka plan -->
+  <rect width="1100" height="750" class="bg" />
+
+  <!-- Ana başlık kutusu -->
+  <rect x="300" y="25" width="500" height="100" class="main-box" />
+  <text x="550" y="62" class="main-title">Karİz Sistemi</text>
+  <text x="550" y="82" class="main-subtitle">Uydu Tabanlı Uzaktan Algılama ve Yapay Zeka Destekli Kar Örtüsü İzleme ve Akış Tahmin Sistemi</text>
+
+  <!-- Bileşen 1: Veri Toplama ve Ön İşleme -->
+  <rect x="70" y="260" width="260" height="220" class="sub-box" />
+  <text x="200" y="300" class="comp-title">1. Veri Toplama ve Ön İşleme</text>
+  <text x="200" y="335" class="comp-desc">Sentinel-2 L2A (NDSI)</text>
+  <text x="200" y="355" class="comp-desc">ERA5-Land Meteoroloji</text>
+  <text x="200" y="375" class="comp-desc">GloFAS Akış Verileri</text>
+
+  <!-- Bileşen 2: Kar Örtüsü ve Özellik Üretim -->
+  <rect x="420" y="260" width="260" height="220" class="sub-box" />
+  <text x="550" y="300" class="comp-title">2. Kar Örtüsü ve Özellik Üretim</text>
+  <text x="550" y="335" class="comp-desc">SCA, ΔSCA</text>
+  <text x="550" y="355" class="comp-desc">Model A ve Model B</text>
+  <text x="550" y="375" class="comp-desc">Değişkenleri</text>
+
+  <!-- Bileşen 3: Modelleme ve Tahmin -->
+  <rect x="770" y="260" width="260" height="220" class="sub-box" />
+  <text x="900" y="300" class="comp-title">3. Modelleme ve Tahmin</text>
+  <text x="900" y="335" class="comp-desc">Persistence</text>
+  <text x="900" y="355" class="comp-desc">Ridge Regresyon</text>
+  <text x="900" y="375" class="comp-desc">XGBoost</text>
+
+  <!-- Bileşen 4: Değerlendirme ve Raporlama -->
+  <rect x="300" y="530" width="500" height="150" class="sub-box" />
+  <text x="550" y="570" class="comp-title">4. Değerlendirme ve Raporlama</text>
+  <text x="550" y="605" class="comp-desc">MAE, RMSE</text>
+  <text x="550" y="625" class="comp-desc">R², NSE, PBIAS</text>
+
+  <!-- Oklar -->
+  <line x1="550" y1="125" x2="200" y2="260" stroke="#1565c0" stroke-width="3" marker-end="url(#arrowhead)" />
+  <line x1="550" y1="125" x2="550" y2="260" stroke="#1565c0" stroke-width="3" marker-end="url(#arrowhead)" />
+  <line x1="550" y1="125" x2="900" y2="260" stroke="#1565c0" stroke-width="3" marker-end="url(#arrowhead)" />
+  <line x1="550" y1="480" x2="550" y2="530" stroke="#1565c0" stroke-width="3" marker-end="url(#arrowhead)" />
+
+  <!-- Kaynak notu -->
+  <text x="550" y="725" class="note">Kaynak Veriler: ESA Sentinel-2, ECMWF ERA5-Land, Copernicus CEMS GloFAS | Havza: Yukarı Fırat (Karasu), HYBAS_ID 2266</text>
+</svg>
